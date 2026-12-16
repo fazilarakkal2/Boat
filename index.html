@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EWAN • Pro Video Call & Chat</title>
+    <style>
+        :root {
+            --bg-color: #0b141a;
+            --surface-color: #111b21;
+            --surface-light: #202c33;
+            --accent-color: #00a884;
+            --accent-hover: #008769;
+            --text-primary: #e9edef;
+            --text-secondary: #8696a0;
+            --border-color: #1f2c34;
+            --chat-wallpaper: linear-gradient(rgba(11, 20, 26, 0.95), rgba(11, 20, 26, 0.95));
+        }
+        
+        /* THEMES */
+        body.theme-amoled {
+            --bg-color: #000000;
+            --surface-color: #0d0d0d;
+            --surface-light: #161616;
+            --border-color: #1a1a1a;
+        }
+        body.theme-emerald {
+            --bg-color: #051612;
+            --surface-color: #0a251f;
+            --surface-light: #123830;
+            --border-color: #16473d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .screen { display: none; height: 100%; flex-direction: column; }
+        .screen.active { display: flex; }
+
+        /* SETUP SCREEN */
+        .setup-container {
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+        .logo {
+            font-size: 44px;
+            font-weight: 900;
+            color: var(--accent-color);
+            letter-spacing: 5px;
+            margin-bottom: 6px;
+        }
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+        .avatar-box {
+            position: relative;
+            margin: 20px 0;
+            width: 120px;
+            height: 120px;
+            cursor: pointer;
+        }
+        .avatar-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent-color);
+            background: var(--surface-light);
+        }
+        .cam-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--accent-color);
+            color: #0b141a;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-color);
+            font-size: 16px;
+        }
+        input[type="text"], select {
+            width: 100%;
+            max-width: 280px;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-light);
+            color: white;
+            font-size: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            outline: none;
+        }
+        .btn-green {
+            background: var(--accent-color);
+            color: #0b141a;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 16px;
+            width: 100%;
+            max-width: 280px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-green:active { background: var(--accent-hover); }
+
+        /* TOP NAVIGATION TABS */
+        .top-nav {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 14px 10px 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .top-tab {
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            text-transform: uppercase;
+        }
+        .top-tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        /* HEADER SECTION */
+        .header-section {
+            padding: 16px 16px 8px 16px;
+            background: var(--bg-color);
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .header-title {
+            font-size: 28px;
+            font-weight: 800;
+        }
+        .header-icons {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .icon-btn.plus {
+            background: var(--accent-color);
+            color: #0b141a;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* FILTER PILLS */
+        .filters-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 16px 12px 16px;
+            scrollbar-width: none;
+        }
+        .filters-row::-webkit-scrollbar { display: none; }
+        .pill {
+            background-color: var(--surface-light);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            border: none;
+        }
+        .pill.active {
+            background-color: var(--accent-color);
+            color: #0b141a;
+        }
+
+        /* PROFILE CARD */
+        .profile-card {
+            background: var(--surface-color);
+            margin: 12px 16px;
+            padding: 14px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border-color);
+        }
+        .profile-card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .profile-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-color);
+        }
+        .profile-name { font-weight: 700; font-size: 16px; }
+        .profile-status { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+        /* LIST & ROW ITEMS */
+        .list { flex: 1; overflow-y: auto; padding-bottom: 85px; }
+        .friend-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .friend-row:active { background-color: var(--surface-light); }
+        .friend-pic { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--surface-light); }
+        .friend-details { flex: 1; min-width: 0; }
+        .friend-title-row { display: flex; justify-content: space-between; align-items: center; }
+        .friend-title { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .friend-time { font-size: 11px; color: var(--text-secondary); }
+        .friend-sub-row { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; }
+        .friend-sub { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .badge { background: var(--accent-color); color: #0b141a; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 10px; }
+        .badge-schedule { background: #ff9800; color: #0b141a; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 8px; margin-left: 5px; }
+        .action-icon-box { display: flex; gap: 10px; align-items: center; }
+        .call-icon { font-size: 18px; color: var(--accent-color); padding: 6px; }
+        .schedule-icon { font-size: 18px; color: #ff9800; padding: 6px; }
+
+        /* SCHEDULE MODAL & LIST */
+        .schedule-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            margin: 12px 16px;
+            padding: 12px 14px;
+        }
+        .schedule-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; color: #ff9800; margin-bottom: 8px; }
+
+        /* MODAL POPUPS */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 4000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 340px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .modal-title { font-size: 18px; font-weight: bold; text-align: center; color: var(--text-primary); }
+
+        /* REAL CHAT SCREEN */
+        .chat-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+        }
+        .chat-screen.active { display: flex; }
+        .chat-header {
+            background: var(--surface-color);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .chat-header-info { flex: 1; }
+        .chat-area-msgs {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--chat-wallpaper);
+            background-size: cover;
+        }
+        .msg-bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+        .msg-bubble.incoming { background: #202c33; align-self: flex-start; border-top-left-radius: 2px; }
+        .msg-bubble.outgoing { background: #005c4b; align-self: flex-end; border-top-right-radius: 2px; }
+        .msg-img { max-width: 100%; border-radius: 10px; margin-top: 4px; display: block; }
+        .msg-time { font-size: 10px; color: var(--text-secondary); text-align: right; margin-top: 4px; }
+        .chat-footer {
+            background: var(--surface-color);
+            padding: 10px 14px 24px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+        .chat-input {
+            flex: 1;
+            background: var(--surface-light);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 24px;
+            color: white;
+            outline: none;
+            font-size: 14px;
+        }
+
+        /* CALL SCREEN & LIVE FEATURES */
+        .call-area { position: relative; height: 100%; width: 100%; background: #080d10; }
+        #remoteVideo { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s; }
+        #localVideo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 100px;
+            height: 150px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+
+        /* VIDEO FILTERS */
+        .filter-vintage { filter: sepia(0.6) contrast(1.1) brightness(0.9); }
+        .filter-bw { filter: grayscale(1) contrast(1.2); }
+        .filter-neon { filter: hue-rotate(90deg) saturate(2) contrast(1.2); }
+        .filter-soft { filter: saturate(1.1) blur(0.5px) brightness(1.05); }
+        .filter-comic { filter: contrast(1.6) saturate(1.4); }
+
+        .call-top-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .call-partner-tag {
+            background: rgba(17, 27, 33, 0.85);
+            padding: 8px 14px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .call-partner-tag img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+        .share-wa {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        /* LIVE IN-CALL FLOATING REACTIONS */
+        .reactions-bar {
+            position: absolute;
+            right: 20px;
+            bottom: 190px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 30;
+        }
+        .react-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(17, 27, 33, 0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .floating-emoji {
+            position: absolute;
+            font-size: 32px;
+            bottom: 250px;
+            right: 25px;
+            animation: floatUp 2.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 40;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            10% { opacity: 1; transform: translateY(-30px) scale(1.2); }
+            100% { transform: translateY(-260px) translateX(-40px) scale(1); opacity: 0; }
+        }
+
+        /* FILTER SELECTOR OVERLAY IN-CALL */
+        .filter-strip {
+            position: absolute;
+            bottom: 115px;
+            left: 0; right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 8px;
+            z-index: 30;
+        }
+        .filter-pill-call {
+            background: rgba(17, 27, 33, 0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 14px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .filter-pill-call.active { background: var(--accent-color); color: #0b141a; }
+
+        /* IN-CALL CHAT OVERLAY */
+        .incall-chat-overlay {
+            position: absolute;
+            bottom: 165px; left: 16px; right: 16px;
+            height: 120px;
+            background: rgba(11, 20, 26, 0.85);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            display: none;
+            flex-direction: column;
+            z-index: 25;
+        }
+        .incall-chat-msgs { flex: 1; padding: 8px; overflow-y: auto; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
+
+        /* CALL BUTTONS */
+        .call-buttons {
+            position: absolute;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 14px;
+            z-index: 20;
+        }
+        .c-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            cursor: pointer;
+        }
+        .c-btn.mute { background: #2a3942; }
+        .c-btn.video { background: #2a3942; }
+        .c-btn.chat-tgl { background: #2a3942; }
+        .c-btn.end { background: #ea0038; }
+
+        /* BOTTOM NAVIGATION BAR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background-color: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 18px 0;
+            z-index: 999;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            flex: 1;
+        }
+        .nav-item.active { color: var(--accent-color); }
+        .nav-icon { font-size: 20px; margin-bottom: 4px; }
+        .nav-badge {
+            position: absolute;
+            top: -4px;
+            right: 22%;
+            background-color: var(--accent-color);
+            color: #0b141a;
+            font-size: 9px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 15px;
+            height: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* SETTINGS SCREEN OPTIONS */
+        .settings-list {
+            margin: 12px 16px;
+            background: var(--surface-color);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .settings-item:last-child { border-bottom: none; }
+        .settings-icon { font-size: 18px; color: var(--accent-color); margin-right: 12px; }
+        .settings-text { font-size: 15px; font-weight: 500; }
+        .settings-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: SETUP -->
+    <div id="scr-setup" class="screen setup-container active">
+        <div class="logo">EWAN</div>
+        <div class="tagline">Pro Video Call & Chats</div>
+        
+        <div class="avatar-box" onclick="document.getElementById('pic-input').click()">
+            <img id="avatar-img" class="avatar-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>">
+            <div class="cam-icon">📷</div>
+        </div>
+        <input type="file" id="pic-input" accept="image/*" style="display:none;" onchange="loadPic(event)">
+
+        <input type="text" id="name-input" placeholder="Your Name" maxlength="15" value="Fazil">
+        <input type="text" id="song-input-init" placeholder="🎵 Song on Repeat? (e.g. Arabic Kuthu)" value="Arabic Kuthu 🎵">
+        
+        <button class="btn-green" onclick="saveMe()">Create EWAN Profile</button>
+    </div>
+
+    <!-- SCREEN 2: MAIN DASHBOARD -->
+    <div id="scr-main" class="screen">
+        <!-- TOP NAVIGATION TABS -->
+        <div class="top-nav">
+            <div id="top-tab-calls" class="top-tab" onclick="setTab('calls')">CALLS</div>
+            <div id="top-tab-chats" class="top-tab active" onclick="setTab('chats')">CHATS</div>
+            <div id="top-tab-friends" class="top-tab" onclick="setTab('friends')">PEOPLE</div>
+            <div id="top-tab-settings" class="top-tab" onclick="setTab('settings')">SETTINGS</div>
+        </div>
+
+        <!-- HEADER SECTION -->
+        <div class="header-section">
+            <div class="header-row">
+                <span class="header-title" id="page-title">Chats</span>
+                <div class="header-icons">
+                    <button class="icon-btn" onclick="openSearchMusic()">🎵</button>
+                    <button class="icon-btn" onclick="openShareQR()">🔗</button>
+                    <button class="icon-btn plus" onclick="addFriend()">＋</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTER PILLS -->
+        <div class="filters-row" id="chats-filters">
+            <button class="pill active" onclick="filterPill('all')">All</button>
+            <button class="pill" onclick="filterPill('unread')">Unread 2</button>
+            <button class="pill" onclick="filterPill('favorites')">Favorites 1</button>
+            <button class="pill" onclick="filterPill('groups')">Groups 1</button>
+            <button class="pill" onclick="filterPill('scheduled')">Scheduled 📅</button>
+        </div>
+
+        <!-- USER PROFILE CARD -->
+        <div class="profile-card" onclick="openSearchMusic()">
+            <div class="profile-card-left">
+                <img id="my-pic" class="profile-avatar" src="">
+                <div>
+                    <div id="my-name" class="profile-name">Name</div>
+                    <div id="my-song" class="profile-status">Online • Song on repeat? 🎵</div>
+                </div>
+            </div>
+            <span style="font-size: 18px; color: var(--accent-color); cursor: pointer;">✏️</span>
+        </div>
+
+        <!-- UPCOMING SCHEDULED CALL BANNER -->
+        <div id="upcoming-schedule-banner" class="schedule-card" style="display:none;" onclick="setTab('calls')">
+            <div class="schedule-header">
+                <span>📅 UPCOMING SCHEDULED CALL</span>
+                <span id="sched-countdown">Soon</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div id="sched-banner-title" style="font-weight:bold; font-size:14px;">Call with Friend</div>
+                    <div id="sched-banner-time" style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Today at 14:00</div>
+                </div>
+                <span style="background:#ff9800; color:#0b141a; font-size:11px; padding:4px 8px; border-radius:12px; font-weight:bold;">Call Ready</span>
+            </div>
+        </div>
+
+        <!-- FRIENDS/CHATS LIST -->
+        <div id="friend-list" class="list"></div>
+
+        <!-- BOTTOM NAVIGATION BAR -->
+        <div class="bottom-nav">
+            <div class="nav-item" onclick="setTab('chats')">
+                <span class="nav-icon">🔔</span>
+                <span>Updates</span>
+            </div>
+            <div id="bot-nav-calls" class="nav-item" onclick="setTab('calls')">
+                <span class="nav-icon">📞</span>
+                <span>Calls</span>
+                <div class="nav-badge" id="calls-badge-num">1</div>
+            </div>
+            <div id="bot-nav-friends" class="nav-item" onclick="setTab('friends')">
+                <span class="nav-icon">👥</span>
+                <span>Communities</span>
+            </div>
+            <div id="bot-nav-chats" class="nav-item active" onclick="setTab('chats')">
+                <span class="nav-icon">💬</span>
+                <span>Chats</span>
+                <div class="nav-badge">4</div>
+            </div>
+            <div id="bot-nav-settings" class="nav-item" onclick="setTab('settings')">
+                <span class="nav-icon">👤</span>
+                <span>You</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REAL CHAT SCREEN (OPTION 6) -->
+    <div id="scr-chat-detail" class="chat-screen">
+        <div class="chat-header">
+            <button onclick="closeChat()" style="background:none; border:none; color:var(--accent-color); font-size:20px; cursor:pointer; padding-right:8px;">←</button>
+            <img id="chat-partner-pic" src="" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+            <div class="chat-header-info">
+                <div id="chat-partner-name" style="font-weight:bold; font-size:16px;">Partner</div>
+                <div style="font-size:11px; color:var(--accent-color);">online</div>
+            </div>
+            <button class="icon-btn" onclick="startCallFromChat()">📹</button>
+            <button class="icon-btn" onclick="openScheduleModal()">📅</button>
+        </div>
+
+        <div class="chat-area-msgs" id="chat-messages-container">
+            <!-- Messages render here -->
+        </div>
+
+        <div class="chat-footer">
+            <button onclick="document.getElementById('chat-img-input').click()" style="background:none; border:none; font-size:20px; cursor:pointer;">📸</button>
+            <input type="file" id="chat-img-input" accept="image/*" style="display:none;" onchange="sendChatImage(event)">
+            <input type="text" id="chat-input-text" class="chat-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+            <button onclick="sendChatMessage()" style="background:var(--accent-color); border:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#0b141a; font-weight:bold; cursor:pointer;">➤</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: CALL SCREEN -->
+    <div id="scr-call" class="screen call-area">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <video id="localVideo" autoplay playsinline muted></video>
+
+        <div class="call-top-bar">
+            <div class="call-partner-tag">
+                <img id="partner-pic" src="">
+                <span id="partner-name">Calling...</span>
+            </div>
+            <a href="#" id="wa-link" class="share-wa" target="_blank">
+                📱 Send EWAN Call Link on WhatsApp
+            </a>
+        </div>
+
+        <!-- FLOATING IN-CALL REACTIONS (OPTION 2) -->
+        <div class="reactions-bar">
+            <button class="react-btn" onclick="sendReaction('❤️')">❤️</button>
+            <button class="react-btn" onclick="sendReaction('😂')">😂</button>
+            <button class="react-btn" onclick="sendReaction('🔥')">🔥</button>
+            <button class="react-btn" onclick="sendReaction('🎉')">🎉</button>
+            <button class="react-btn" onclick="sendReaction('👍')">👍</button>
+        </div>
+
+        <!-- LIVE VIDEO FILTERS STRIP (OPTION 1) -->
+        <div class="filter-strip">
+            <div class="filter-pill-call active" onclick="setCallFilter('normal', this)">Normal</div>
+            <div class="filter-pill-call" onclick="setCallFilter('vintage', this)">Vintage</div>
+            <div class="filter-pill-call" onclick="setCallFilter('bw', this)">B&W</div>
+            <div class="filter-pill-call" onclick="setCallFilter('neon', this)">Neon</div>
+            <div class="filter-pill-call" onclick="setCallFilter('soft', this)">Soft</div>
+            <div class="filter-pill-call" onclick="setCallFilter('comic', this)">Comic</div>
+        </div>
+
+        <!-- FLOATING IN-CALL CHAT OVERLAY -->
+        <div id="incall-chat-box" class="incall-chat-overlay">
+            <div id="incall-chat-msgs" class="incall-chat-msgs"></div>
+            <div style="display:flex; padding:6px; background:#16242d; border-radius:0 0 12px 12px;">
+                <input type="text" id="incall-chat-input" placeholder="Quick message..." style="flex:1; background:#202c33; border:none; padding:6px 12px; border-radius:14px; color:white; font-size:12px; outline:none;" onkeydown="if(event.key==='Enter') sendIncallMessage()">
+                <button onclick="sendIncallMessage()" style="background:var(--accent-color); border:none; width:26px; height:26px; border-radius:50%; color:#0b141a; margin-left:6px; font-size:11px;">➤</button>
+            </div>
+        </div>
+
+        <div class="call-buttons">
+            <button id="btn-audio" class="c-btn mute" onclick="toggleAudio()">🎙️</button>
+            <button id="btn-video" class="c-btn video" onclick="toggleVideo()">📷</button>
+            <button class="c-btn chat-tgl" onclick="toggleIncallChat()">💬</button>
+            <button class="c-btn end" onclick="endCall()">📞</button>
+        </div>
+    </div>
+
+    <!-- MODAL: SCHEDULE CHAT / CALL (NEW REQUEST) -->
+    <div id="modal-schedule" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">📅 Schedule Call / Chat</div>
+            <div style="font-size:13px; color:var(--text-secondary); text-align:center;">Set date and time with <span id="sched-friend-name" style="color:var(--accent-color); font-weight:bold;">Friend</span></div>
+            
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:11px; font-weight:bold; color:var(--text-secondary);">Select Date:</label>
+                <input type="date" id="sched-date" style="text-align:left; padding:10px;">
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:11px; font-weight:bold; color:var(--text-secondary);">Select Time:</label>
+                <input type="time" id="sched-time" style="text-align:left; padding:10px;">
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:11px; font-weight:bold; color:var(--text-secondary);">Call Topic / Notes:</label>
+                <input type="text" id="sched-notes" placeholder="e.g. Catch up / Family chat" style="text-align:left; padding:10px;">
+            </div>
+
+            <button class="btn-green" onclick="saveScheduleCall()">Confirm Schedule</button>
+            <button onclick="closeModal('modal-schedule')" style="background:none; border:none; color:var(--text-secondary); font-size:13px; cursor:pointer;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- MODAL: SONG PICKER (OPTION 4) -->
+    <div id="modal-music" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">🎵 Song on Repeat</div>
+            <input type="text" id="music-search" placeholder="Search song or artist..." style="text-align:left; padding:10px;" oninput="searchMusic(this.value)">
+            <div id="music-results" style="max-height: 160px; overflow-y: auto; display:flex; flex-direction:column; gap:6px;">
+                <!-- dynamic songs -->
+            </div>
+            <button onclick="closeModal('modal-music')" style="background:none; border:none; color:var(--text-secondary); font-size:13px; cursor:pointer;">Close</button>
+        </div>
+    </div>
+
+    <!-- MODAL: SHARE QR CODE & LINK (OPTION 3) -->
+    <div id="modal-share" class="modal">
+        <div class="modal-content" style="text-align:center;">
+            <div class="modal-title">🔗 Share EWAN Call Link</div>
+            <div style="background:white; padding:12px; border-radius:12px; margin:10px auto; width:140px; height:140px; display:flex; align-items:center; justify-content:center;">
+                <!-- Simulated Clean QR Code SVG -->
+                <svg width="120" height="120" viewBox="0 0 100 100">
+                    <rect width="100" height="100" fill="#fff"/>
+                    <rect x="5" y="5" width="25" height="25" fill="#000"/><rect x="10" y="10" width="15" height="15" fill="#fff"/><rect x="13" y="13" width="9" height="9" fill="#000"/>
+                    <rect x="70" y="5" width="25" height="25" fill="#000"/><rect x="75" y="10" width="15" height="15" fill="#fff"/><rect x="78" y="13" width="9" height="9" fill="#000"/>
+                    <rect x="5" y="70" width="25" height="25" fill="#000"/><rect x="10" y="75" width="15" height="15" fill="#fff"/><rect x="13" y="78" width="9" height="9" fill="#000"/>
+                    <rect x="40" y="10" width="10" height="10" fill="#000"/><rect x="55" y="20" width="8" height="15" fill="#000"/><rect x="42" y="35" width="12" height="10" fill="#000"/>
+                    <rect x="70" y="40" width="15" height="8" fill="#000"/><rect x="45" y="60" width="25" height="12" fill="#000"/><rect x="75" y="75" width="15" height="15" fill="#000"/>
+                </svg>
+            </div>
+            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">Scan QR to Join Video Call</p>
+            <input type="text" id="share-link-box" readonly style="font-size:11px; padding:8px; width:100%;">
+            <button class="btn-green" onclick="copyShareLink()">Copy Link</button>
+            <button onclick="closeModal('modal-share')" style="background:none; border:none; color:var(--text-secondary); font-size:13px; cursor:pointer;">Close</button>
+        </div>
+    </div>
+
+    <!-- WebRTC, Schedule & Live Features Script -->
+    <script>
+        let myProfile = JSON.parse(localStorage.getItem('ewan_profile')) || null;
+        let friends = JSON.parse(localStorage.getItem('ewan_friends')) || [];
+        let scheduledCalls = JSON.parse(localStorage.getItem('ewan_schedules')) || [];
+        let currentTab = 'chats';
+        let activeChatPartner = null;
+        let localStream, currentCallId;
+
+        // Prepopulate default contacts
+        if (friends.length === 0) {
+            friends = [
+                {
+                    id: " mahal",
+                    name: "My Mahal",
+                    avatar: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300a884'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>",
+                    last: "✓✓ https://fazilarakkal2.github.io/Ewan-app-/",
+                    time: "Yesterday",
+                    messages: [
+                        { sender: 'them', text: 'Hey Fazil, are you free for a video call?', time: 'Yesterday' },
+                        { sender: 'me', text: '✓✓ https://fazilarakkal2.github.io/Ewan-app-/', time: 'Yesterday' }
+                    ]
+                },
+                {
+                    id: "notes",
+                    name: "My notes (You)",
+                    avatar: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>",
+                    last: "✓✓ https://fazilarakkal2.github.io/Ewan-Elhan-/",
+                    time: "00:01",
+                    messages: [
+                        { sender: 'me', text: '✓✓ https://fazilarakkal2.github.io/Ewan-Elhan-/', time: '00:01' }
+                    ]
+                },
+                {
+                    id: "crew",
+                    name: "The Fab Crew Staff",
+                    avatar: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff9800'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>",
+                    last: "said: 📷 mentors/visor need cm, jabbar van",
+                    time: "Yesterday",
+                    messages: [
+                        { sender: 'them', text: 'said: 📷 mentors/visor need cm, jabbar van', time: 'Yesterday' }
+                    ]
+                },
+                {
+                    id: "family",
+                    name: "👑 ARAKKAL ROYAL FAMILY",
+                    avatar: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300a884'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>",
+                    last: "~Fasmijishu: 💭 Sticker",
+                    time: "Yesterday",
+                    messages: [
+                        { sender: 'them', text: '~Fasmijishu: 💭 Sticker', time: 'Yesterday' }
+                    ]
+                }
+            ];
+            localStorage.setItem('ewan_friends', JSON.stringify(friends));
+        }
+
+        window.onload = () => {
+            if (myProfile) {
+                goToMain();
+            } else {
+                goScreen('scr-setup');
+            }
+            checkUpcomingSchedules();
+            setInterval(checkUpcomingSchedules, 30000); // Check schedule every 30s
+        };
+
+        function goScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        let picData = "";
+        function loadPic(e) {
+            const file = e.target.files[0];
+            const r = new FileReader();
+            r.onload = () => {
+                picData = r.result;
+                document.getElementById('avatar-img').src = picData;
+            };
+            if (file) r.readAsDataURL(file);
+        }
+
+        function saveMe() {
+            const name = document.getElementById('name-input').value.trim();
+            const song = document.getElementById('song-input-init').value.trim() || "Arabic Kuthu 🎵";
+            if (!name) return alert("Please enter your name");
+            myProfile = {
+                name: name,
+                avatar: picData || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>",
+                song: song
+            };
+            localStorage.setItem('ewan_profile', JSON.stringify(myProfile));
+            goToMain();
+        }
+
+        function goToMain() {
+            document.getElementById('my-pic').src = myProfile.avatar;
+            document.getElementById('my-name').innerText = myProfile.name;
+            document.getElementById('my-song').innerText = "Online • " + (myProfile.song || "Song on repeat? 🎵");
+            goScreen('scr-main');
+            drawList();
+        }
+
+        function setTab(t) {
+            currentTab = t;
+
+            document.getElementById('top-tab-calls').classList.toggle('active', t === 'calls');
+            document.getElementById('top-tab-chats').classList.toggle('active', t === 'chats');
+            document.getElementById('top-tab-friends').classList.toggle('active', t === 'friends');
+            document.getElementById('top-tab-settings').classList.toggle('active', t === 'settings');
+
+            document.getElementById('bot-nav-calls').classList.toggle('active', t === 'calls');
+            document.getElementById('bot-nav-chats').classList.toggle('active', t === 'chats');
+            document.getElementById('bot-nav-friends').classList.toggle('active', t === 'friends');
+            document.getElementById('bot-nav-settings').classList.toggle('active', t === 'settings');
+
+            const pageTitle = document.getElementById('page-title');
+            const filters = document.getElementById('chats-filters');
+
+            if (t === 'chats') {
+                pageTitle.innerText = "Chats";
+                filters.style.display = "flex";
+                drawList();
+            } else if (t === 'calls') {
+                pageTitle.innerText = "Calls";
+                filters.style.display = "none";
+                drawCallsList();
+            } else if (t === 'friends') {
+                pageTitle.innerText = "People";
+                filters.style.display = "none";
+                drawList();
+            } else if (t === 'settings') {
+                pageTitle.innerText = "You";
+                filters.style.display = "none";
+                drawSettingsList();
+            }
+        }
+
+        function filterPill(filter) {
+            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (filter === 'scheduled') {
+                drawScheduledOnly();
+            } else {
+                drawList();
+            }
+        }
+
+        // OPTION 5: CUSTOM THEMES
+        function changeTheme(themeName) {
+            document.body.className = '';
+            if (themeName !== 'dark') {
+                document.body.classList.add('theme-' + themeName);
+            }
+            alert("Theme changed to " + themeName.toUpperCase());
+        }
+
+        function changeWallpaper(color) {
+            document.documentElement.style.setProperty('--chat-wallpaper', color);
+            alert("Chat wallpaper updated!");
+        }
+
+        // OPTION 4: MUSIC SEARCH MODAL
+        function openSearchMusic() {
+            document.getElementById('modal-music').style.display = 'flex';
+            searchMusic("");
+        }
+        function searchMusic(query) {
+            const container = document.getElementById('music-results');
+            container.innerHTML = "";
+            const songs = [
+                { title: "Arabic Kuthu", artist: "Anirudh Ravichander" },
+                { title: "Manasilaayo", artist: "Anirudh" },
+                { title: "Illuminati", artist: "Sushin Shyam" },
+                { title: "Kurchi Madathapetti", artist: "Thaman S" },
+                { title: "Hukum - Thalaivar Alappara", artist: "Anirudh" },
+                { title: "Perfect", artist: "Ed Sheeran" },
+                { title: "Blinding Lights", artist: "The Weeknd" }
+            ];
+            const filtered = songs.filter(s => s.title.toLowerCase().includes(query.toLowerCase()) || s.artist.toLowerCase().includes(query.toLowerCase()));
+            filtered.forEach(s => {
+                const d = document.createElement('div');
+                d.style.padding = "10px";
+                d.style.background = "var(--surface-light)";
+                d.style.borderRadius = "8px";
+                d.style.cursor = "pointer";
+                d.innerHTML = `<strong>${s.title}</strong><div style="font-size:11px;color:var(--text-secondary);">${s.artist}</div>`;
+                d.onclick = () => selectSong(`${s.title} - ${s.artist} 🎵`);
+                container.appendChild(d);
+            });
+        }
+        function selectSong(songText) {
+            myProfile.song = songText;
+            localStorage.setItem('ewan_profile', JSON.stringify(myProfile));
+            document.getElementById('my-song').innerText = "Online • " + songText;
+            closeModal('modal-music');
+        }
+
+        // OPTION 3: SHARE QR & LINK
+        function openShareQR() {
+            const cid = Math.random().toString(36).substring(2, 10);
+            const link = `${window.location.origin}${window.location.pathname}#call-${cid}`;
+            document.getElementById('share-link-box').value = link;
+            document.getElementById('modal-share').style.display = 'flex';
+        }
+        function copyShareLink() {
+            const box = document.getElementById('share-link-box');
+            box.select();
+            document.execCommand('copy');
+            alert("EWAN call link copied!");
+        }
+
+        // NEW: SCHEDULE CALL DATE & TIME
+        function openScheduleModal() {
+            document.getElementById('sched-friend-name').innerText = activeChatPartner.name;
+            document.getElementById('modal-schedule').style.display = 'flex';
+        }
+        function saveScheduleCall() {
+            const date = document.getElementById('sched-date').value;
+            const time = document.getElementById('sched-time').value;
+            const notes = document.getElementById('sched-notes').value.trim() || "EWAN Video Call";
+
+            if (!date || !time) return alert("Please choose both Date and Time");
+
+            const sched = {
+                id: Date.now(),
+                friendId: activeChatPartner.id,
+                friendName: activeChatPartner.name,
+                friendAvatar: activeChatPartner.avatar,
+                date: date,
+                time: time,
+                notes: notes
+            };
+
+            scheduledCalls.push(sched);
+            localStorage.setItem('ewan_schedules', JSON.stringify(scheduledCalls));
+            closeModal('modal-schedule');
+            checkUpcomingSchedules();
+            alert(`Call with ${activeChatPartner.name} scheduled for ${date} at ${time}!`);
+            drawList();
+        }
+
+        function checkUpcomingSchedules() {
+            if (scheduledCalls.length === 0) {
+                document.getElementById('upcoming-schedule-banner').style.display = 'none';
+                return;
+            }
+            const banner = document.getElementById('upcoming-schedule-banner');
+            const next = scheduledCalls[0];
+            document.getElementById('sched-banner-title').innerText = `Call with ${next.friendName}`;
+            document.getElementById('sched-banner-time').innerText = `Scheduled: ${next.date} @ ${next.time}`;
+            banner.style.display = 'block';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function addFriend() {
+            const name = prompt("Friend's Name:");
+            if (!name) return;
+            const newF = {
+                id: 'f_' + Date.now(),
+                name: name,
+                avatar: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>",
+                last: "Tap to call on EWAN",
+                time: "Now",
+                messages: []
+            };
+            friends.push(newF);
+            localStorage.setItem('ewan_friends', JSON.stringify(friends));
+            drawList();
+        }
+
+        // RENDER LISTS
+        function drawList() {
+            const list = document.getElementById('friend-list');
+            list.innerHTML = "";
+            friends.forEach(f => {
+                const hasSched = scheduledCalls.some(s => s.friendId === f.id);
+                const div = document.createElement('div');
+                div.className = 'friend-row';
+                div.onclick = () => openChatWith(f);
+                div.innerHTML = `
+                    <img class="friend-pic" src="${f.avatar}">
+                    <div class="friend-details">
+                        <div class="friend-title-row">
+                            <span class="friend-title">${f.name}</span>
+                            <span class="friend-time">${f.time || 'Now'}</span>
+                        </div>
+                        <div class="friend-sub-row">
+                            <span class="friend-sub">${f.last || 'Start a conversation'}</span>
+                            ${hasSched ? '<span class="badge-schedule">📅 Sched</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="action-icon-box">
+                        <span class="call-icon" onclick="event.stopPropagation(); callFriend('${f.name}', '${f.avatar}')">📹</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function drawScheduledOnly() {
+            const list = document.getElementById('friend-list');
+            list.innerHTML = "";
+            if (scheduledCalls.length === 0) {
+                list.innerHTML = `<div style="text-align:center; padding:50px; color:var(--text-secondary);">No scheduled calls yet. Schedule inside any chat!</div>`;
+                return;
+            }
+            scheduledCalls.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'friend-row';
+                div.onclick = () => callFriend(s.friendName, s.friendAvatar);
+                div.innerHTML = `
+                    <img class="friend-pic" src="${s.friendAvatar}">
+                    <div class="friend-details">
+                        <div class="friend-title-row">
+                            <span class="friend-title" style="color:#ff9800;">📅 ${s.friendName}</span>
+                            <span class="friend-time">${s.date}</span>
+                        </div>
+                        <div class="friend-sub-row">
+                            <span class="friend-sub">Scheduled Call: ${s.time} • ${s.notes}</span>
+                        </div>
+                    </div>
+                    <div class="action-icon-box">
+                        <span class="call-icon">📹</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function drawCallsList() {
+            const list = document.getElementById('friend-list');
+            list.innerHTML = `
+                <div class="friend-row">
+                    <div style="font-size:24px; padding:6px;">📹</div>
+                    <div class="friend-details">
+                        <div class="friend-title">My Mahal</div>
+                        <div class="friend-sub">Yesterday, 22:45 • Outgoing</div>
+                    </div>
+                    <span class="call-icon" onclick="callFriend('My Mahal')">📹</span>
+                </div>
+                <div class="friend-row">
+                    <div style="font-size:24px; padding:6px; color:#00e676;">📹</div>
+                    <div class="friend-details">
+                        <div class="friend-title">The Fab Crew Staff</div>
+                        <div class="friend-sub" style="color:#00e676;">Yesterday, 19:12 • Incoming</div>
+                    </div>
+                    <span class="call-icon" onclick="callFriend('The Fab Crew Staff')">📹</span>
+                </div>
+            `;
+        }
+
+        function drawSettingsList() {
+            const list = document.getElementById('friend-list');
+            list.innerHTML = `
+                <div class="settings-list">
+                    <div class="settings-item" onclick="changeTheme('dark')">
+                        <div><span class="settings-icon">🌑</span><span class="settings-text">EWAN Dark Mode</span></div>
+                        <span>✓</span>
+                    </div>
+                    <div class="settings-item" onclick="changeTheme('amoled')">
+                        <div><span class="settings-icon">🖤</span><span class="settings-text">AMOLED Pitch Black</span></div>
+                        <span>＞</span>
+                    </div>
+                    <div class="settings-item" onclick="changeTheme('emerald')">
+                        <div><span class="settings-icon">💚</span><span class="settings-text">Emerald Green</span></div>
+                        <span>＞</span>
+                    </div>
+                    <div class="settings-item" onclick="changeWallpaper('linear-gradient(#1b2a22, #07120e)')">
+                        <div><span class="settings-icon">🎨</span><span class="settings-text">Chat Wallpaper: Emerald Doodle</span></div>
+                        <span>＞</span>
+                    </div>
+                    <div class="settings-item" onclick="openShareQR()">
+                        <div><span class="settings-icon">🔗</span><span class="settings-text">My Call QR Code & Link</span></div>
+                        <span>↗️</span>
+                    </div>
+                </div>
+                <div style="text-align:center; padding:20px;">
+                    <button onclick="logout()" style="background:none; border:none; color:#ea0038; font-weight:bold; font-size:14px; cursor:pointer;">Log Out Profile</button>
+                </div>
+            `;
+        }
+
+        // OPTION 6: OPEN REAL CHAT DETAIL
+        function openChatWith(f) {
+            activeChatPartner = f;
+            document.getElementById('chat-partner-name').innerText = f.name;
+            document.getElementById('chat-partner-pic').src = f.avatar;
+            document.getElementById('scr-chat-detail').classList.add('active');
+            renderChatMessages();
+        }
+
+        function closeChat() {
+            document.getElementById('scr-chat-detail').classList.remove('active');
+            drawList();
+        }
+
+        function renderChatMessages() {
+            const box = document.getElementById('chat-messages-container');
+            box.innerHTML = "";
+            if (!activeChatPartner.messages) activeChatPartner.messages = [];
+            activeChatPartner.messages.forEach(m => {
+                const d = document.createElement('div');
+                d.className = `msg-bubble ${m.sender === 'me' ? 'outgoing' : 'incoming'}`;
+                if (m.type === 'image') {
+                    d.innerHTML = `<img class="msg-img" src="${m.text}"><div class="msg-time">${m.time}</div>`;
+                } else {
+                    d.innerHTML = `<div>${m.text}</div><div class="msg-time">${m.time}</div>`;
+                }
+                box.appendChild(d);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input-text');
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            activeChatPartner.messages.push({ sender: 'me', text: txt, time: now });
+            activeChatPartner.last = txt;
+            activeChatPartner.time = now;
+            localStorage.setItem('ewan_friends', JSON.stringify(friends));
+            input.value = "";
+            renderChatMessages();
+
+            // Auto reply simulator
+            setTimeout(() => {
+                activeChatPartner.messages.push({ sender: 'them', text: "Hey! Let's jump on an EWAN video call now! 📹", time: now });
+                activeChatPartner.last = "Hey! Let's jump on an EWAN video call now! 📹";
+                localStorage.setItem('ewan_friends', JSON.stringify(friends));
+                renderChatMessages();
+            }, 1500);
+        }
+
+        function sendChatImage(e) {
+            const file = e.target.files[0];
+            const r = new FileReader();
+            r.onload = () => {
+                const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                activeChatPartner.messages.push({ sender: 'me', type: 'image', text: r.result, time: now });
+                activeChatPartner.last = "📷 Photo sent";
+                localStorage.setItem('ewan_friends', JSON.stringify(friends));
+                renderChatMessages();
+            };
+            if (file) r.readAsDataURL(file);
+        }
+
+        function startCallFromChat() {
+            callFriend(activeChatPartner.name, activeChatPartner.avatar);
+        }
+
+        // VIDEO CALL FUNCTIONALITY
+        function callFriend(name, avatar) {
+            const cid = Math.random().toString(36).substring(2, 10);
+            document.getElementById('partner-name').innerText = name;
+            document.getElementById('partner-pic').src = avatar || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>";
+            
+            const link = `${window.location.origin}${window.location.pathname}#call-${cid}`;
+            document.getElementById('wa-link').href = `https://api.whatsapp.com/send?text=${encodeURIComponent('Join my video call on EWAN: ' + link)}`;
+            
+            connectCall(cid);
+        }
+
+        async function connectCall(cid) {
+            currentCallId = cid;
+            goScreen('scr-call');
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+                document.getElementById('localVideo').srcObject = localStream;
+                document.getElementById('remoteVideo').srcObject = localStream; // Self preview placeholder
+            } catch {
+                alert("Camera and Microphone permission required for EWAN video call!");
+                endCall();
+            }
+        }
+
+        // OPTION 1: LIVE IN-CALL VIDEO FILTERS
+        function setCallFilter(filterName, btn) {
+            document.querySelectorAll('.filter-pill-call').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+
+            const video = document.getElementById('remoteVideo');
+            video.className = "";
+            if (filterName !== 'normal') {
+                video.classList.add('filter-' + filterName);
+            }
+        }
+
+        // OPTION 2: LIVE IN-CALL FLOATING REACTIONS
+        function sendReaction(emoji) {
+            const f = document.createElement('div');
+            f.className = 'floating-emoji';
+            f.innerText = emoji;
+            f.style.left = Math.floor(Math.random() * 60 + 20) + '%';
+            document.getElementById('scr-call').appendChild(f);
+            setTimeout(() => f.remove(), 2500);
+        }
+
+        function toggleIncallChat() {
+            const box = document.getElementById('incall-chat-box');
+            box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function sendIncallMessage() {
+            const input = document.getElementById('incall-chat-input');
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            const msgs = document.getElementById('incall-chat-msgs');
+            const div = document.createElement('div');
+            div.style.background = 'rgba(0, 168, 132, 0.4)';
+            div.style.padding = '4px 8px';
+            div.style.borderRadius = '6px';
+            div.style.marginBottom = '4px';
+            div.style.color = '#fff';
+            div.innerHTML = `<strong>Me:</strong> ${txt}`;
+            msgs.appendChild(div);
+            input.value = "";
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function toggleAudio() {
+            const t = localStream.getAudioTracks()[0];
+            t.enabled = !t.enabled;
+            document.getElementById('btn-audio').innerText = t.enabled ? '🎙️' : '🔇';
+        }
+
+        function toggleVideo() {
+            const t = localStream.getVideoTracks()[0];
+            t.enabled = !t.enabled;
+            document.getElementById('btn-video').innerText = t.enabled ? '📷' : '🚫';
+        }
+
+        function endCall() {
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+            goToMain();
+        }
+
+        function logout() {
+            localStorage.removeItem('ewan_profile');
+            location.reload();
+        }
+    </script>
+</body>
+</html>
