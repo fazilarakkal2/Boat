@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>EWAN • Pro Video Call & Chat</title>
+    <!-- PeerJS for live P2P WebRTC video/audio & data channels -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
         :root {
@@ -15,149 +16,444 @@
             --text-primary: #e9edef;
             --text-secondary: #8696a0;
             --border-color: #1f2c34;
-            --chat-wallpaper: linear-gradient(rgba(11, 20, 26, 0.95), rgba(11, 20, 26, 0.95));
+            --danger: #ea0038;
+            --warning: #ff9800;
+            --chat-wallpaper: linear-gradient(rgba(11, 20, 26, 0.94), rgba(11, 20, 26, 0.94));
         }
-        body.theme-amoled { --bg-color: #000; --surface-color: #0d0d0d; --surface-light: #161616; --border-color: #1a1a1a; }
-        body.theme-emerald { --bg-color: #051612; --surface-color: #0a251f; --surface-light: #123830; --border-color: #16473d; }
+        body.theme-amoled {
+            --bg-color: #000000;
+            --surface-color: #0d0d0d;
+            --surface-light: #161616;
+            --border-color: #1f1f1f;
+            --chat-wallpaper: linear-gradient(rgba(0, 0, 0, 0.97), rgba(0, 0, 0, 0.97));
+        }
+        body.theme-emerald {
+            --bg-color: #051612;
+            --surface-color: #0a251f;
+            --surface-light: #123830;
+            --border-color: #16473d;
+            --chat-wallpaper: linear-gradient(rgba(5, 22, 18, 0.94), rgba(5, 22, 18, 0.94));
+        }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
             background-color: var(--bg-color);
             color: var(--text-primary);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
-        .screen { display: none; height: 100%; flex-direction: column; }
+        .screen { display: none; height: 100%; width: 100%; flex-direction: column; }
         .screen.active { display: flex; }
 
-        .setup-container { padding: 40px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; }
-        .logo { font-size: 44px; font-weight: 900; color: var(--accent-color); letter-spacing: 5px; margin-bottom: 6px; }
-        .tagline { color: var(--text-secondary); font-size: 13px; letter-spacing: 2px; margin-bottom: 25px; text-transform: uppercase; }
-        .avatar-box { position: relative; margin: 20px 0; width: 120px; height: 120px; cursor: pointer; }
-        .avatar-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-color); background: var(--surface-light); }
-        .cam-icon { position: absolute; bottom: 0; right: 0; background: var(--accent-color); color: #0b141a; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-color); font-size: 16px; }
-        input[type="text"], select, input[type="date"], input[type="time"] {
-            width: 100%; max-width: 300px; padding: 13px; border-radius: 12px;
-            border: 1px solid var(--border-color); background: var(--surface-light);
-            color: white; font-size: 14px; margin-bottom: 12px; outline: none;
+        /* AUTH SCREEN */
+        .auth-container {
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+            overflow-y: auto;
+            text-align: center;
         }
-        .btn-green { background: var(--accent-color); color: #0b141a; border: none; padding: 13px 28px; border-radius: 25px; font-weight: bold; font-size: 15px; width: 100%; max-width: 300px; cursor: pointer; }
-        .btn-secondary { background: var(--surface-light); color: var(--text-primary); border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 12px; font-size: 13px; cursor: pointer; }
+        .logo { font-size: 42px; font-weight: 900; color: var(--accent-color); letter-spacing: 5px; margin-bottom: 4px; }
+        .tagline { color: var(--text-secondary); font-size: 12px; letter-spacing: 2px; margin-bottom: 20px; text-transform: uppercase; }
+        .auth-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+        .auth-toggle {
+            display: flex;
+            width: 100%;
+            background: var(--surface-light);
+            border-radius: 14px;
+            padding: 4px;
+            margin-bottom: 6px;
+        }
+        .auth-toggle button {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 9px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .auth-toggle button.active {
+            background: var(--accent-color);
+            color: #0b141a;
+        }
+        .avatar-box { position: relative; margin: 6px 0 8px; width: 92px; height: 92px; cursor: pointer; }
+        .avatar-img {
+            width: 92px; height: 92px; border-radius: 50%; object-fit: cover;
+            border: 3px solid var(--accent-color); background: var(--surface-light);
+        }
+        .cam-icon {
+            position: absolute; bottom: 0; right: 0;
+            background: var(--accent-color); color: #0b141a;
+            width: 30px; height: 30px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--surface-color); font-size: 14px;
+        }
+        input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], select {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-light);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: var(--accent-color); }
+        .btn-green {
+            background: var(--accent-color);
+            color: #0b141a;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 25px;
+            font-weight: 800;
+            font-size: 15px;
+            width: 100%;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+        .btn-green:active { transform: scale(0.98); background: var(--accent-hover); }
+        .btn-secondary {
+            background: var(--surface-light);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 11px 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+        }
+        .btn-wa {
+            background: #25D366;
+            color: #06210f;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 25px;
+            font-weight: 800;
+            font-size: 14px;
+            width: 100%;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .pending-invite-pill {
+            background: rgba(0, 168, 132, 0.15);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            width: 100%;
+            max-width: 360px;
+            margin-bottom: 12px;
+        }
 
-        .top-nav { background: var(--bg-color); display: flex; justify-content: space-around; padding: 14px 10px 8px; border-bottom: 1px solid var(--border-color); }
-        .top-tab { color: var(--text-secondary); font-weight: 700; font-size: 13px; padding: 8px 12px; cursor: pointer; border-bottom: 3px solid transparent; text-transform: uppercase; }
+        /* TOP NAV */
+        .top-nav {
+            background: var(--bg-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 8px 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .top-tab {
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            padding: 8px 10px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            text-transform: uppercase;
+        }
         .top-tab.active { color: var(--accent-color); border-bottom-color: var(--accent-color); }
 
-        .header-section { padding: 16px 16px 8px; background: var(--bg-color); }
-        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .header-title { font-size: 28px; font-weight: 800; }
-        .header-icons { display: flex; gap: 12px; align-items: center; }
-        .icon-btn { background: none; border: none; color: var(--text-primary); font-size: 20px; cursor: pointer; }
-        .icon-btn.plus { background: var(--accent-color); color: #0b141a; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        /* HEADER */
+        .header-section { padding: 14px 16px 6px; background: var(--bg-color); }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .header-title { font-size: 26px; font-weight: 800; }
+        .header-icons { display: flex; gap: 10px; align-items: center; }
+        .icon-btn {
+            background: var(--surface-light);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 17px; cursor: pointer;
+        }
+        .icon-btn.plus { background: var(--accent-color); color: #0b141a; border: none; font-weight: 900; font-size: 20px; }
 
-        .filters-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 12px; }
-        .pill { background: var(--surface-light); color: var(--text-secondary); padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; border: none; }
+        /* FILTER PILLS */
+        .filters-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; scrollbar-width: none; }
+        .filters-row::-webkit-scrollbar { display: none; }
+        .pill {
+            background: var(--surface-light); color: var(--text-secondary);
+            padding: 6px 14px; border-radius: 16px; font-size: 13px;
+            font-weight: 600; white-space: nowrap; cursor: pointer; border: none;
+        }
         .pill.active { background: var(--accent-color); color: #0b141a; }
 
-        .profile-card { background: var(--surface-color); margin: 10px 16px; padding: 12px 14px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border-color); }
-        .profile-card-left { display: flex; align-items: center; gap: 12px; cursor: pointer; min-width: 0; }
-        .profile-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-color); }
-        .profile-name { font-weight: 700; font-size: 15px; }
-        .profile-status { font-size: 11px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+        /* PROFILE CARD */
+        .profile-card {
+            background: var(--surface-color);
+            margin: 6px 16px 10px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border-color);
+            gap: 10px;
+        }
+        .profile-card-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; cursor: pointer; }
+        .profile-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-color); flex-shrink: 0; }
+        .profile-name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .profile-status { font-size: 11px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .profile-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .mini-btn {
+            background: rgba(0, 168, 132, 0.16);
+            color: var(--accent-color);
+            border: 1px solid rgba(0, 168, 132, 0.4);
+            padding: 7px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
 
-        .list { flex: 1; overflow-y: auto; padding-bottom: 85px; }
-        .friend-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--border-color); cursor: pointer; }
-        .friend-pic { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--surface-light); }
+        /* SCHEDULE BANNER */
+        .schedule-card {
+            background: #1a2634;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            margin: 0 16px 10px;
+            padding: 11px 14px;
+            cursor: pointer;
+        }
+        .schedule-header { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--warning); margin-bottom: 4px; }
+
+        /* LIST */
+        .list { flex: 1; overflow-y: auto; padding-bottom: 84px; }
+        .friend-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 13px 16px; border-bottom: 1px solid var(--border-color); cursor: pointer;
+        }
+        .friend-row:active { background: var(--surface-light); }
+        .friend-pic { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--surface-light); flex-shrink: 0; }
         .friend-details { flex: 1; min-width: 0; }
-        .friend-title-row { display: flex; justify-content: space-between; align-items: center; }
+        .friend-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .friend-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .friend-time { font-size: 11px; color: var(--text-secondary); }
-        .friend-sub-row { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; }
+        .friend-time { font-size: 11px; color: var(--text-secondary); flex-shrink: 0; }
+        .friend-sub-row { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; gap: 8px; }
         .friend-sub { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .unread-dot { background: var(--accent-color); color: #0b141a; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 10px; }
-        .action-icon-box { display: flex; gap: 6px; align-items: center; }
-        .call-icon { font-size: 18px; color: var(--accent-color); padding: 6px; background: none; border: none; cursor: pointer; }
-        .del-icon { font-size: 13px; color: #ea0038; padding: 6px; background: none; border: none; cursor: pointer; }
+        .unread-dot { background: var(--accent-color); color: #0b141a; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px; }
+        .action-icon-box { display: flex; gap: 4px; align-items: center; }
+        .call-icon, .del-icon { background: none; border: none; padding: 7px; cursor: pointer; border-radius: 50%; }
+        .call-icon { font-size: 18px; color: var(--accent-color); }
+        .del-icon { font-size: 13px; color: var(--danger); }
 
-        .schedule-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; margin: 10px 16px; padding: 12px 14px; }
-        .schedule-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; color: #ff9800; margin-bottom: 6px; }
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: var(--surface-color); border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-around; padding: 10px 0 max(14px, env(safe-area-inset-bottom));
+            z-index: 900;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            color: var(--text-secondary); font-size: 10px; font-weight: 600; cursor: pointer; flex: 1;
+        }
+        .nav-item .nav-ico { font-size: 19px; }
+        .nav-item.active { color: var(--accent-color); }
 
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 4000; display: none; align-items: center; justify-content: center; padding: 20px; }
-        .modal-content { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 20px; width: 100%; max-width: 350px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-        .modal-title { font-size: 18px; font-weight: bold; text-align: center; }
-
+        /* CHAT DETAIL */
         .chat-screen { position: fixed; inset: 0; background: var(--bg-color); z-index: 1500; display: none; flex-direction: column; }
         .chat-screen.active { display: flex; }
-        .chat-header { background: var(--surface-color); padding: 12px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-color); }
-        .chat-header-info { flex: 1; }
-        .chat-area-msgs { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--chat-wallpaper); }
-        .msg-bubble { max-width: 75%; padding: 10px 14px; border-radius: 14px; font-size: 14px; }
-        .msg-bubble.incoming { background: #202c33; align-self: flex-start; }
-        .msg-bubble.outgoing { background: #005c4b; align-self: flex-end; }
-        .msg-img { max-width: 100%; border-radius: 10px; margin-top: 4px; display: block; }
-        .msg-time { font-size: 10px; color: var(--text-secondary); text-align: right; margin-top: 4px; }
-        .chat-footer { background: var(--surface-color); padding: 10px 14px 22px; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border-color); }
-        .chat-input { flex: 1; background: var(--surface-light); border: none; padding: 12px 16px; border-radius: 24px; color: white; outline: none; }
+        .chat-header {
+            background: var(--surface-color); padding: 10px 14px;
+            display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color);
+        }
+        .chat-header-info { flex: 1; min-width: 0; }
+        .chat-area-msgs {
+            flex: 1; padding: 14px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 8px; background: var(--chat-wallpaper);
+        }
+        .msg-bubble { max-width: 78%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+        .msg-bubble.incoming { background: #202c33; align-self: flex-start; border-top-left-radius: 3px; }
+        .msg-bubble.outgoing { background: #005c4b; align-self: flex-end; border-top-right-radius: 3px; }
+        .msg-img { max-width: 100%; border-radius: 10px; margin-bottom: 4px; display: block; }
+        .msg-time { font-size: 10px; color: rgba(255,255,255,0.6); text-align: right; margin-top: 3px; }
+        .chat-footer {
+            background: var(--surface-color); padding: 10px 12px max(16px, env(safe-area-inset-bottom));
+            display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border-color);
+        }
+        .chat-input {
+            flex: 1; background: var(--surface-light); border: 1px solid var(--border-color);
+            padding: 11px 15px; border-radius: 24px; color: white; outline: none; font-size: 14px;
+        }
 
-        .call-area { position: relative; height: 100%; width: 100%; background: #080d10; }
-        #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
-        #localVideo { position: absolute; top: 20px; right: 20px; width: 100px; height: 150px; border-radius: 12px; object-fit: cover; border: 2px solid rgba(255,255,255,0.4); z-index: 10; }
+        /* CALL SCREEN */
+        .call-area { position: relative; height: 100%; width: 100%; background: #080d10; overflow: hidden; }
+        #remoteVideo { width: 100%; height: 100%; object-fit: cover; transition: filter 0.25s; }
+        #localVideo {
+            position: absolute; top: 18px; right: 16px; width: 100px; height: 144px;
+            border-radius: 14px; object-fit: cover; border: 2px solid rgba(255,255,255,0.45);
+            z-index: 15; background: #111;
+        }
         .filter-vintage { filter: sepia(0.6) contrast(1.1) brightness(0.9); }
         .filter-bw { filter: grayscale(1) contrast(1.2); }
         .filter-neon { filter: hue-rotate(90deg) saturate(2) contrast(1.2); }
         .filter-soft { filter: saturate(1.1) blur(0.5px) brightness(1.05); }
         .filter-comic { filter: contrast(1.6) saturate(1.4); }
 
-        .call-top-bar { position: absolute; top: 20px; left: 20px; z-index: 20; display: flex; flex-direction: column; gap: 8px; }
-        .call-partner-tag { background: rgba(17,27,33,0.85); padding: 8px 14px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .call-top-bar { position: absolute; top: 18px; left: 16px; z-index: 20; display: flex; flex-direction: column; gap: 8px; max-width: 62%; }
+        .call-partner-tag {
+            background: rgba(17,27,33,0.85); padding: 7px 12px; border-radius: 20px;
+            display: flex; align-items: center; gap: 8px; font-size: 13px; border: 1px solid rgba(255,255,255,0.12);
+        }
         .call-partner-tag img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-        .share-wa { background: #25D366; color: white; padding: 9px 14px; border-radius: 20px; font-weight: bold; font-size: 12px; text-decoration: none; }
+        .call-status-chip { font-size: 11px; color: var(--accent-color); background: rgba(11,20,26,0.8); padding: 4px 10px; border-radius: 12px; width: fit-content; }
 
-        .reactions-bar { position: absolute; right: 20px; bottom: 190px; display: flex; flex-direction: column; gap: 8px; z-index: 30; }
-        .react-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(17,27,33,0.85); border: 1px solid rgba(255,255,255,0.1); font-size: 20px; cursor: pointer; }
-        .floating-emoji { position: absolute; font-size: 32px; bottom: 250px; right: 25px; animation: floatUp 2.5s ease-out forwards; pointer-events: none; z-index: 40; }
-        @keyframes floatUp { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(-260px) translateX(-40px); opacity: 0; } }
-
-        .filter-strip { position: absolute; bottom: 115px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; overflow-x: auto; padding: 8px; z-index: 30; }
-        .filter-pill-call { background: rgba(17,27,33,0.85); color: white; padding: 5px 12px; border-radius: 14px; font-size: 11px; cursor: pointer; }
-        .filter-pill-call.active { background: var(--accent-color); color: #0b141a; }
-
-        .incall-chat-overlay { position: absolute; bottom: 165px; left: 16px; right: 16px; height: 120px; background: rgba(11,20,26,0.85); border-radius: 12px; display: none; flex-direction: column; z-index: 25; }
-        .incall-chat-msgs { flex: 1; padding: 8px; overflow-y: auto; font-size: 11px; }
-
-        .call-buttons { position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; z-index: 20; }
-        .c-btn { width: 52px; height: 52px; border-radius: 50%; border: none; color: white; font-size: 18px; cursor: pointer; }
+        .reactions-bar { position: absolute; right: 16px; bottom: 185px; display: flex; flex-direction: column; gap: 8px; z-index: 30; }
+        .react-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(17,27,33,0.85); border: 1px solid rgba(255,255,255,0.14);
+            font-size: 19px; cursor: pointer;
+        }
+        .floating-emoji {
+            position: absolute; font-size: 32px; bottom: 240px;
+            animation: floatUp 2.4s ease-out forwards; pointer-events: none; z-index: 40;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            15% { opacity: 1; transform: translateY(-30px) scale(1.15); }
+            100% { transform: translateY(-250px) translateX(-20px) scale(1); opacity: 0; }
+        }
+        .filter-strip {
+            position: absolute; bottom: 108px; left: 0; right: 0;
+            display: flex; justify-content: center; gap: 7px; overflow-x: auto; padding: 6px 12px; z-index: 30;
+        }
+        .filter-pill-call {
+            background: rgba(17,27,33,0.85); border: 1px solid rgba(255,255,255,0.14);
+            color: white; padding: 6px 12px; border-radius: 14px; font-size: 11px; cursor: pointer; white-space: nowrap;
+        }
+        .filter-pill-call.active { background: var(--accent-color); color: #0b141a; font-weight: 700; }
+        .incall-chat-overlay {
+            position: absolute; bottom: 158px; left: 16px; right: 68px; height: 130px;
+            background: rgba(11,20,26,0.9); border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 14px; display: none; flex-direction: column; z-index: 25; overflow: hidden;
+        }
+        .incall-chat-msgs { flex: 1; padding: 8px 10px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .call-buttons {
+            position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); left: 50%;
+            transform: translateX(-50%); display: flex; gap: 14px; z-index: 25;
+        }
+        .c-btn {
+            width: 54px; height: 54px; border-radius: 50%; border: none;
+            color: white; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+        }
         .c-btn.mute, .c-btn.video, .c-btn.chat-tgl { background: #2a3942; }
-        .c-btn.end { background: #ea0038; }
+        .c-btn.end { background: var(--danger); }
 
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface-color); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; padding: 10px 0 18px; z-index: 999; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-secondary); font-size: 10px; font-weight: 600; cursor: pointer; flex: 1; }
-        .nav-item.active { color: var(--accent-color); }
+        /* MODALS */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+            z-index: 4000; display: none; align-items: center; justify-content: center; padding: 18px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--surface-color); border: 1px solid var(--border-color);
+            border-radius: 20px; width: 100%; max-width: 360px; padding: 20px;
+            display: flex; flex-direction: column; gap: 11px; max-height: 90vh; overflow-y: auto;
+        }
+        .modal-title { font-size: 18px; font-weight: 800; text-align: center; }
 
-        .settings-list { margin: 12px 16px; background: var(--surface-color); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); }
-        .settings-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--border-color); cursor: pointer; }
+        /* SETTINGS */
+        .settings-list {
+            margin: 10px 16px; background: var(--surface-color);
+            border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color);
+        }
+        .settings-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 16px; border-bottom: 1px solid var(--border-color); cursor: pointer; font-size: 14px;
+        }
+        .settings-item:last-child { border-bottom: none; }
+
+        /* TOAST */
+        #toast {
+            position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+            background: #202c33; color: #e9edef; border: 1px solid var(--accent-color);
+            padding: 10px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+            z-index: 6000; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            max-width: 90vw; text-align: center;
+        }
+        .empty-state { text-align: center; padding: 48px 24px; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
     </style>
 </head>
 <body>
 
-    <!-- SCREEN 1: SETUP -->
-    <div id="scr-setup" class="screen setup-container active">
+    <div id="toast"></div>
+
+    <!-- SCREEN 1: EMAIL/PASSWORD AUTH -->
+    <div id="scr-auth" class="screen auth-container active">
         <div class="logo">EWAN</div>
         <div class="tagline">Pro Video Call & Chats</div>
-        <div class="avatar-box" onclick="document.getElementById('pic-input').click()">
-            <img id="avatar-img" class="avatar-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>">
-            <div class="cam-icon">📷</div>
+
+        <div id="auth-invite-banner" class="pending-invite-pill" style="display:none;"></div>
+
+        <div class="auth-card">
+            <div class="auth-toggle">
+                <button id="tab-login" class="active" onclick="setAuthMode('login')">Sign In</button>
+                <button id="tab-signup" onclick="setAuthMode('signup')">Create Account</button>
+            </div>
+
+            <div id="signup-extra" style="display:none; width:100%; flex-direction:column; align-items:center; gap:10px;">
+                <div class="avatar-box" onclick="document.getElementById('pic-input').click()">
+                    <img id="avatar-img" class="avatar-img" alt="Avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>">
+                    <div class="cam-icon">📷</div>
+                </div>
+                <input type="file" id="pic-input" accept="image/*" style="display:none;" onchange="loadAvatar(event)">
+                <input type="text" id="auth-name" placeholder="Full Name" maxlength="24">
+                <input type="text" id="auth-song" placeholder="🎵 Song on Repeat (optional)" value="Arabic Kuthu 🎵">
+            </div>
+
+            <input type="email" id="auth-email" placeholder="Email Address" autocomplete="email">
+            <input type="password" id="auth-password" placeholder="Password (min 6 chars)" autocomplete="current-password">
+
+            <button id="auth-submit-btn" class="btn-green" onclick="submitAuth()">Sign In to EWAN</button>
+            <div id="auth-status" style="font-size:12px; color:var(--text-secondary);"></div>
         </div>
-        <input type="file" id="pic-input" accept="image/*" style="display:none;" onchange="loadPic(event)">
-        <input type="text" id="name-input" placeholder="Your Name" maxlength="20" value="Fazil">
-        <input type="text" id="song-input-init" placeholder="🎵 Song on Repeat?" value="Arabic Kuthu 🎵">
-        <button class="btn-green" onclick="saveMe()">Create EWAN Profile</button>
     </div>
 
-    <!-- SCREEN 2: MAIN -->
+    <!-- SCREEN 2: MAIN DASHBOARD -->
     <div id="scr-main" class="screen">
         <div class="top-nav">
             <div id="top-tab-calls" class="top-tab" onclick="setTab('calls')">CALLS</div>
@@ -170,9 +466,9 @@
             <div class="header-row">
                 <span class="header-title" id="page-title">Chats</span>
                 <div class="header-icons">
-                    <button class="icon-btn" onclick="openSearchMusic()">🎵</button>
-                    <button class="icon-btn" onclick="openShareQR()">🔗</button>
-                    <button class="icon-btn plus" onclick="openAddFriendModal()">＋</button>
+                    <button class="icon-btn" title="Song on Repeat" onclick="openSearchMusic()">🎵</button>
+                    <button class="icon-btn" title="Share Add-Friend Link" onclick="openShareFriendModal()">🔗</button>
+                    <button class="icon-btn plus" title="Add Friend" onclick="openAddFriendModal()">＋</button>
                 </div>
             </div>
         </div>
@@ -183,58 +479,59 @@
             <button class="pill" onclick="filterPill('scheduled', this)">Scheduled 📅</button>
         </div>
 
-        <div class="profile-card" onclick="copyMyPeerId()">
-            <div class="profile-card-left">
-                <img id="my-pic" class="profile-avatar" src="">
-                <div>
-                    <div id="my-name" class="profile-name">Name</div>
+        <div class="profile-card">
+            <div class="profile-card-left" onclick="openSearchMusic()">
+                <img id="my-pic" class="profile-avatar" alt="Me" src="">
+                <div style="min-width:0;">
+                    <div id="my-name" class="profile-name">Loading...</div>
                     <div id="my-peer-id" class="profile-status">Call ID: connecting...</div>
                     <div id="my-song" class="profile-status">Online • Song on repeat? 🎵</div>
                 </div>
             </div>
-            <span style="font-size: 12px; color: var(--accent-color); font-weight: bold;">COPY ID</span>
+            <div class="profile-actions">
+                <button class="mini-btn" onclick="openShareFriendModal()">SHARE LINK</button>
+            </div>
         </div>
 
         <div id="upcoming-schedule-banner" class="schedule-card" style="display:none;" onclick="setTab('calls')">
-            <div class="schedule-header"><span>📅 UPCOMING SCHEDULED CALL</span><span id="sched-countdown">Soon</span></div>
+            <div class="schedule-header"><span>📅 UPCOMING SCHEDULED CALL</span><span id="sched-countdown">Saved</span></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <div>
-                    <div id="sched-banner-title" style="font-weight:bold; font-size:14px;">Call with Friend</div>
-                    <div id="sched-banner-time" style="font-size:12px; color:var(--text-secondary);">Today</div>
+                    <div id="sched-banner-title" style="font-weight:700; font-size:14px;">Call with Friend</div>
+                    <div id="sched-banner-time" style="font-size:12px; color:var(--text-secondary);">Date & Time</div>
                 </div>
-                <span style="background:#ff9800; color:#0b141a; font-size:11px; padding:4px 8px; border-radius:12px; font-weight:bold;">Ready</span>
+                <span style="background:var(--warning); color:#0b141a; font-size:11px; padding:4px 9px; border-radius:12px; font-weight:800;">View</span>
             </div>
         </div>
 
         <div id="friend-list" class="list"></div>
 
         <div class="bottom-nav">
-            <div class="nav-item" onclick="setTab('chats')"><span>🔔</span><span>Updates</span></div>
-            <div id="bot-nav-calls" class="nav-item" onclick="setTab('calls')"><span>📞</span><span>Calls</span></div>
-            <div id="bot-nav-friends" class="nav-item" onclick="setTab('friends')"><span>👥</span><span>People</span></div>
-            <div id="bot-nav-chats" class="nav-item active" onclick="setTab('chats')"><span>💬</span><span>Chats</span></div>
-            <div id="bot-nav-settings" class="nav-item" onclick="setTab('settings')"><span>👤</span><span>You</span></div>
+            <div id="bot-nav-calls" class="nav-item" onclick="setTab('calls')"><span class="nav-ico">📞</span><span>Calls</span></div>
+            <div id="bot-nav-chats" class="nav-item active" onclick="setTab('chats')"><span class="nav-ico">💬</span><span>Chats</span></div>
+            <div id="bot-nav-friends" class="nav-item" onclick="setTab('friends')"><span class="nav-ico">👥</span><span>People</span></div>
+            <div id="bot-nav-settings" class="nav-item" onclick="setTab('settings')"><span class="nav-ico">👤</span><span>You</span></div>
         </div>
     </div>
 
-    <!-- CHAT DETAIL -->
+    <!-- CHAT DETAIL SCREEN -->
     <div id="scr-chat-detail" class="chat-screen">
         <div class="chat-header">
-            <button onclick="closeChat()" style="background:none; border:none; color:var(--accent-color); font-size:20px; cursor:pointer;">←</button>
-            <img id="chat-partner-pic" src="" style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
+            <button onclick="closeChat()" style="background:none; border:none; color:var(--accent-color); font-size:22px; cursor:pointer; padding:4px 6px;">←</button>
+            <img id="chat-partner-pic" alt="Partner" src="" style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
             <div class="chat-header-info">
-                <div id="chat-partner-name" style="font-weight:bold; font-size:16px;">Partner</div>
-                <div id="chat-partner-peer" style="font-size:11px; color:var(--accent-color);">ID: none</div>
+                <div id="chat-partner-name" style="font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Partner</div>
+                <div id="chat-partner-peer" style="font-size:11px; color:var(--accent-color);">Cloud synced</div>
             </div>
             <button class="icon-btn" onclick="startCallFromChat()">📹</button>
             <button class="icon-btn" onclick="openScheduleModal()">📅</button>
         </div>
         <div class="chat-area-msgs" id="chat-messages-container"></div>
         <div class="chat-footer">
-            <button onclick="document.getElementById('chat-img-input').click()" style="background:none; border:none; font-size:20px; cursor:pointer;">📸</button>
+            <button onclick="document.getElementById('chat-img-input').click()" style="background:none; border:none; font-size:20px; cursor:pointer; padding:4px;">📸</button>
             <input type="file" id="chat-img-input" accept="image/*" style="display:none;" onchange="sendChatImage(event)">
             <input type="text" id="chat-input-text" class="chat-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChatMessage()">
-            <button onclick="sendChatMessage()" style="background:var(--accent-color); border:none; width:40px; height:40px; border-radius:50%; color:#0b141a; font-weight:bold; cursor:pointer;">➤</button>
+            <button onclick="sendChatMessage()" style="background:var(--accent-color); border:none; width:40px; height:40px; border-radius:50%; color:#0b141a; font-weight:900; cursor:pointer;">➤</button>
         </div>
     </div>
 
@@ -244,10 +541,11 @@
         <video id="localVideo" autoplay playsinline muted></video>
         <div class="call-top-bar">
             <div class="call-partner-tag">
-                <img id="partner-pic" src="">
-                <span id="partner-name">Calling...</span>
+                <img id="partner-pic" alt="Partner" src="">
+                <span id="partner-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Calling...</span>
             </div>
-            <a href="#" id="wa-link" class="share-wa" target="_blank">📱 Send EWAN Call Link on WhatsApp</a>
+            <div id="call-status-chip" class="call-status-chip">Connecting...</div>
+            <a href="#" id="wa-link" class="btn-wa" style="padding:8px 12px; font-size:11px; width:fit-content;" target="_blank">📱 Send Call Link</a>
         </div>
         <div class="reactions-bar">
             <button class="react-btn" onclick="sendReaction('❤️')">❤️</button>
@@ -259,16 +557,16 @@
         <div class="filter-strip">
             <div class="filter-pill-call active" onclick="setCallFilter('normal', this)">Normal</div>
             <div class="filter-pill-call" onclick="setCallFilter('vintage', this)">Vintage</div>
-            <div class="filter-pill-call" onclick="setCallFilter('bw', this)">B&W</div>
+            <div class="filter-pill-call" onclick="setCallFilter('bw', this)">B&amp;W</div>
             <div class="filter-pill-call" onclick="setCallFilter('neon', this)">Neon</div>
             <div class="filter-pill-call" onclick="setCallFilter('soft', this)">Soft</div>
             <div class="filter-pill-call" onclick="setCallFilter('comic', this)">Comic</div>
         </div>
         <div id="incall-chat-box" class="incall-chat-overlay">
             <div id="incall-chat-msgs" class="incall-chat-msgs"></div>
-            <div style="display:flex; padding:6px; background:#16242d;">
-                <input type="text" id="incall-chat-input" placeholder="Quick message..." style="flex:1; background:#202c33; border:none; padding:6px 12px; border-radius:14px; color:white; font-size:12px;" onkeydown="if(event.key==='Enter') sendIncallMessage()">
-                <button onclick="sendIncallMessage()" style="background:var(--accent-color); border:none; width:26px; height:26px; border-radius:50%; color:#0b141a; margin-left:6px;">➤</button>
+            <div style="display:flex; padding:6px; background:#16242d; gap:6px;">
+                <input type="text" id="incall-chat-input" placeholder="Quick message..." style="flex:1; padding:7px 11px; border-radius:14px; font-size:12px;" onkeydown="if(event.key==='Enter') sendIncallMessage()">
+                <button onclick="sendIncallMessage()" style="background:var(--accent-color); border:none; width:30px; height:30px; border-radius:50%; color:#0b141a; font-weight:bold;">➤</button>
             </div>
         </div>
         <div class="call-buttons">
@@ -279,93 +577,530 @@
         </div>
     </div>
 
-    <!-- MODAL: ADD FRIEND -->
+    <!-- MODAL: SHARE ADD-FRIEND LINK & QR -->
+    <div id="modal-share" class="modal">
+        <div class="modal-content" style="text-align:center;">
+            <div class="modal-title">🔗 Share Your Add-Friend Link</div>
+            <p style="font-size:12px; color:var(--text-secondary);">Send this link to friends. When they open it, they can add you with one tap!</p>
+            <div style="background:#fff; padding:10px; border-radius:14px; margin:4px auto; width:136px; height:136px; display:flex; align-items:center; justify-content:center;">
+                <svg width="112" height="112" viewBox="0 0 100 100" aria-label="QR Code">
+                    <rect width="100" height="100" fill="#fff"/>
+                    <rect x="6" y="6" width="26" height="26" fill="#0b141a"/><rect x="11" y="11" width="16" height="16" fill="#fff"/><rect x="15" y="15" width="8" height="8" fill="#00a884"/>
+                    <rect x="68" y="6" width="26" height="26" fill="#0b141a"/><rect x="73" y="11" width="16" height="16" fill="#fff"/><rect x="77" y="15" width="8" height="8" fill="#00a884"/>
+                    <rect x="6" y="68" width="26" height="26" fill="#0b141a"/><rect x="11" y="73" width="16" height="16" fill="#fff"/><rect x="15" y="77" width="8" height="8" fill="#00a884"/>
+                    <rect x="42" y="10" width="8" height="8" fill="#0b141a"/><rect x="54" y="18" width="8" height="16" fill="#0b141a"/><rect x="42" y="34" width="12" height="12" fill="#0b141a"/>
+                    <rect x="68" y="42" width="14" height="8" fill="#0b141a"/><rect x="42" y="58" width="22" height="12" fill="#0b141a"/><rect x="74" y="74" width="16" height="16" fill="#0b141a"/>
+                </svg>
+            </div>
+            <input type="text" id="share-friend-link" readonly style="font-size:11px; text-align:center;">
+            <button class="btn-green" onclick="copyTextValue('share-friend-link', 'Add-Friend link copied!')">Copy Add-Friend Link</button>
+            <a id="wa-share-friend" class="btn-wa" target="_blank" href="#">📱 Share on WhatsApp</a>
+            <button class="btn-secondary" onclick="closeModal('modal-share')">Close</button>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD FRIEND MANUALLY / BY LINK -->
     <div id="modal-add-friend" class="modal">
         <div class="modal-content">
             <div class="modal-title">➕ Add Friend</div>
-            <input type="text" id="new-friend-name" placeholder="Friend's Name (e.g. Ali)">
-            <input type="text" id="new-friend-peer" placeholder="Friend's EWAN Call ID (optional)">
+            <p style="font-size:12px; color:var(--text-secondary); text-align:center;">Paste a friend's invite link, Call ID, or email address.</p>
+            <input type="text" id="new-friend-input" placeholder="Paste link, Call ID, or email...">
+            <input type="text" id="new-friend-name" placeholder="Friend's Name (optional)">
             <label style="font-size:12px; color:var(--text-secondary); display:flex; gap:8px; align-items:center;">
                 <input type="checkbox" id="new-friend-fav"> Mark as Favorite
             </label>
-            <button class="btn-green" onclick="saveNewFriend()">Save Friend</button>
+            <button class="btn-green" onclick="saveManualFriend()">Add to My Account</button>
             <button class="btn-secondary" onclick="closeModal('modal-add-friend')">Cancel</button>
         </div>
     </div>
 
-    <!-- MODAL: SCHEDULE -->
+    <!-- MODAL: ACCEPT LINK INVITE -->
+    <div id="modal-accept-invite" class="modal">
+        <div class="modal-content" style="text-align:center;">
+            <div class="modal-title">👋 Friend Invite</div>
+            <p style="font-size:14px; color:var(--text-primary);">Add <strong id="invite-friend-name" style="color:var(--accent-color);">Friend</strong> to your EWAN friends list?</p>
+            <p id="invite-friend-id" style="font-size:11px; color:var(--text-secondary); word-break:break-all;"></p>
+            <button class="btn-green" onclick="confirmAcceptInvite()">Add Friend</button>
+            <button class="btn-secondary" onclick="declineInvite()">Not Now</button>
+        </div>
+    </div>
+
+    <!-- MODAL: INCOMING CALL -->
+    <div id="modal-incoming-call" class="modal">
+        <div class="modal-content" style="text-align:center;">
+            <div class="modal-title">📹 Incoming Video Call</div>
+            <p id="incoming-caller-name" style="font-size:15px; color:var(--accent-color); font-weight:700;">Someone is calling...</p>
+            <button class="btn-green" onclick="answerIncomingCall()">Answer Call</button>
+            <button class="btn-secondary" style="color:var(--danger);" onclick="rejectIncomingCall()">Decline</button>
+        </div>
+    </div>
+
+    <!-- MODAL: SCHEDULE CALL -->
     <div id="modal-schedule" class="modal">
         <div class="modal-content">
             <div class="modal-title">📅 Schedule Call</div>
-            <div style="font-size:13px; color:var(--text-secondary); text-align:center;">With <span id="sched-friend-name" style="color:var(--accent-color);">Friend</span></div>
+            <div style="font-size:13px; color:var(--text-secondary); text-align:center;">With <span id="sched-friend-name" style="color:var(--accent-color); font-weight:700;">Friend</span></div>
             <input type="date" id="sched-date">
             <input type="time" id="sched-time">
-            <input type="text" id="sched-notes" placeholder="Notes (optional)">
+            <input type="text" id="sched-notes" placeholder="Notes (e.g. Catch up)">
             <button class="btn-green" onclick="saveScheduleCall()">Confirm Schedule</button>
             <button class="btn-secondary" onclick="closeModal('modal-schedule')">Cancel</button>
         </div>
     </div>
 
-    <!-- MODAL: MUSIC -->
+    <!-- MODAL: MUSIC PICKER -->
     <div id="modal-music" class="modal">
         <div class="modal-content">
             <div class="modal-title">🎵 Song on Repeat</div>
-            <input type="text" id="music-search" placeholder="Search song..." oninput="searchMusic(this.value)">
-            <div id="music-results" style="max-height:160px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+            <input type="text" id="music-search" placeholder="Search song or artist..." oninput="searchMusic(this.value)">
+            <div id="music-results" style="max-height:180px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
             <button class="btn-secondary" onclick="closeModal('modal-music')">Close</button>
         </div>
     </div>
 
-    <!-- MODAL: SHARE -->
-    <div id="modal-share" class="modal">
-        <div class="modal-content" style="text-align:center;">
-            <div class="modal-title">🔗 Share Your EWAN Call Link</div>
-            <input type="text" id="share-link-box" readonly style="font-size:11px; width:100%;">
-            <button class="btn-green" onclick="copyShareLink()">Copy Link</button>
-            <button class="btn-secondary" onclick="closeModal('modal-share')">Close</button>
-        </div>
-    </div>
+    <!-- FIREBASE + APP LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signInWithCustomToken,
+            signInAnonymously,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            addDoc,
+            collection,
+            onSnapshot,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    <script>
         const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>";
-        let myProfile = JSON.parse(localStorage.getItem('ewan_profile')) || null;
-        let friends = JSON.parse(localStorage.getItem('ewan_friends_v2')) || null;
-        let scheduledCalls = JSON.parse(localStorage.getItem('ewan_schedules')) || [];
+
+        // Firebase environment configuration
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ewan-pro-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" };
+
+        let app, auth, db;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (err) {
+            console.error("Firebase init error:", err);
+        }
+
+        // App State
+        let currentUser = null;
+        let myProfile = null;
+        let friends = [];
+        let scheduledCalls = [];
+        let currentMessages = [];
+        let publicUsers = [];
         let currentTab = 'chats';
         let currentFilter = 'all';
         let activeChatPartner = null;
-        let activeCallPeerId = '';
-        let localStream, peer, activeCall, myPeerId = '';
-        let dataConnections = {}; // peerId -> DataConnection
-        let picData = '';
+        let authMode = 'login';
+        let pendingAvatarData = '';
+        let pendingInvite = null;
 
-        if (!Array.isArray(friends) || friends.length === 0) {
-            friends = [
-                { id: 'mahal', name: 'My Mahal', peerId: '', favorite: true, unread: 0, avatar: DEFAULT_AVATAR, last: 'Tap video icon or add Call ID', time: 'Today', messages: [] },
-                { id: 'notes', name: 'My notes (You)', peerId: '', favorite: false, unread: 0, avatar: DEFAULT_AVATAR, last: 'Saved notes', time: '00:01', messages: [] },
-                { id: 'crew', name: 'The Fab Crew Staff', peerId: '', favorite: false, unread: 0, avatar: DEFAULT_AVATAR, last: 'Team updates', time: 'Yesterday', messages: [] }
-            ];
-            saveFriends();
+        // Unsubscribe refs
+        let unsubFriends = null;
+        let unsubSchedules = null;
+        let unsubMessages = null;
+        let unsubPublic = null;
+
+        // PeerJS State
+        let peer = null;
+        let myPeerId = '';
+        let localStream = null;
+        let activeCall = null;
+        let pendingIncomingCall = null;
+        let activeCallPeerId = '';
+        let dataConnections = {};
+
+        // Parse URL ?add=... invite immediately
+        (function parseInviteFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const addId = params.get('add');
+                const addName = params.get('name') || 'EWAN Friend';
+                if (addId) {
+                    pendingInvite = { id: addId.trim(), name: addName.trim() };
+                    const banner = document.getElementById('auth-invite-banner');
+                    if (banner) {
+                        banner.style.display = 'block';
+                        banner.innerText = `Invite ready: Sign in or create an account to add ${pendingInvite.name}!`;
+                    }
+                }
+            } catch (e) {
+                console.warn("Invite parse error", e);
+            }
+        })();
+
+        // Helper: Toast Notification (replaces alert)
+        let toastTimer;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.innerText = msg;
+            el.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
         }
 
-        function saveFriends() { localStorage.setItem('ewan_friends_v2', JSON.stringify(friends)); }
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
 
-        window.onload = () => {
-            if (myProfile) goToMain();
-            else goScreen('scr-setup');
-            checkUpcomingSchedules();
-            initPeer();
-            checkHashCallInvite();
+        function getChatRoomId(uidA, uidB) {
+            return [String(uidA), String(uidB)].sort().join('__');
+        }
+
+        // Compress uploaded avatar/images so they fit safely inside Firestore documents
+        function compressImage(file, maxSize = 260, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width, h = img.height;
+                        if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+                        else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Auth UI Toggle
+        window.setAuthMode = (mode) => {
+            authMode = mode;
+            document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+            document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+            document.getElementById('signup-extra').style.display = mode === 'signup' ? 'flex' : 'none';
+            document.getElementById('auth-submit-btn').innerText = mode === 'signup' ? 'Create Account & Start' : 'Sign In to EWAN';
+            document.getElementById('auth-status').innerText = '';
         };
 
-        function initPeer() {
-            if (typeof Peer === 'undefined') {
-                document.getElementById('my-peer-id').innerText = 'Call ID: offline (check internet)';
+        window.loadAvatar = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                pendingAvatarData = await compressImage(file, 220, 0.7);
+                document.getElementById('avatar-img').src = pendingAvatarData;
+            } catch {
+                showToast('Could not load that image.');
+            }
+        };
+
+        window.submitAuth = async () => {
+            if (!auth) return showToast('Firebase is not configured.');
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const status = document.getElementById('auth-status');
+
+            if (!email || !password) {
+                status.innerText = 'Please enter both email and password.';
                 return;
             }
-            const savedId = localStorage.getItem('ewan_peer_id') || ('ewan-' + Math.random().toString(36).substring(2, 8));
-            localStorage.setItem('ewan_peer_id', savedId);
-            peer = new Peer(savedId);
+            if (password.length < 6) {
+                status.innerText = 'Password must be at least 6 characters.';
+                return;
+            }
+
+            status.innerText = authMode === 'signup' ? 'Creating your account...' : 'Signing in...';
+            try {
+                if (authMode === 'signup') {
+                    const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+                    const song = document.getElementById('auth-song').value.trim() || 'Arabic Kuthu 🎵';
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    const uid = cred.user.uid;
+                    const peerId = 'ewan-' + uid.slice(0, 6).toLowerCase() + Math.random().toString(36).slice(2, 4);
+                    const profile = {
+                        uid,
+                        email: email.toLowerCase(),
+                        name,
+                        song,
+                        peerId,
+                        avatar: pendingAvatarData || DEFAULT_AVATAR,
+                        theme: 'dark',
+                        updatedAt: Date.now()
+                    };
+                    await setDoc(doc(db, 'artifacts', appId, 'users', uid, 'profile', 'main'), profile);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', uid), {
+                        uid,
+                        email: email.toLowerCase(),
+                        name,
+                        song,
+                        peerId,
+                        avatar: profile.avatar
+                    });
+                    showToast('Account created & saved!');
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                status.innerText = err.message || 'Authentication failed.';
+            }
+        };
+
+        // Observe Auth State
+        if (auth) {
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                if (user) {
+                    await loadUserAccount(user);
+                } else {
+                    cleanupListeners();
+                    goScreen('scr-auth');
+                }
+            });
+        }
+
+        function cleanupListeners() {
+            if (unsubFriends) { unsubFriends(); unsubFriends = null; }
+            if (unsubSchedules) { unsubSchedules(); unsubSchedules = null; }
+            if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+            if (unsubPublic) { unsubPublic(); unsubPublic = null; }
+        }
+
+        async function loadUserAccount(user) {
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+                const snap = await getDoc(profileRef);
+                if (snap.exists()) {
+                    myProfile = snap.data();
+                } else {
+                    const fallbackPeer = 'ewan-' + user.uid.slice(0, 6).toLowerCase();
+                    myProfile = {
+                        uid: user.uid,
+                        email: (user.email || '').toLowerCase(),
+                        name: (user.email || 'EWAN User').split('@')[0],
+                        song: 'Arabic Kuthu 🎵',
+                        peerId: fallbackPeer,
+                        avatar: DEFAULT_AVATAR,
+                        theme: 'dark'
+                    };
+                    await setDoc(profileRef, myProfile);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid), myProfile);
+                }
+
+                applyTheme(myProfile.theme || 'dark', false);
+                document.getElementById('my-pic').src = myProfile.avatar || DEFAULT_AVATAR;
+                document.getElementById('my-name').innerText = myProfile.name;
+                document.getElementById('my-song').innerText = 'Online • ' + (myProfile.song || 'Song on repeat? 🎵');
+                goScreen('scr-main');
+
+                initPeer(myProfile.peerId);
+                subscribeUserData(user.uid);
+                checkPendingInvite();
+                checkHashCallInvite();
+            } catch (err) {
+                console.error("Error loading profile:", err);
+                showToast('Could not load account data.');
+            }
+        }
+
+        function subscribeUserData(uid) {
+            if (!currentUser) return;
+            cleanupListeners();
+
+            // 1. Friends list
+            const friendsCol = collection(db, 'artifacts', appId, 'users', uid, 'friends');
+            unsubFriends = onSnapshot(friendsCol, (snap) => {
+                friends = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                friends.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                drawList();
+            }, (err) => console.error('Friends snapshot error:', err));
+
+            // 2. Scheduled Calls
+            const schedCol = collection(db, 'artifacts', appId, 'users', uid, 'schedules');
+            unsubSchedules = onSnapshot(schedCol, (snap) => {
+                scheduledCalls = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                scheduledCalls.sort((a, b) => String(a.date + a.time).localeCompare(String(b.date + b.time)));
+                checkUpcomingSchedules();
+                if (currentTab === 'calls' || currentFilter === 'scheduled') drawScheduledOnly();
+            }, (err) => console.error('Schedules snapshot error:', err));
+
+            // 3. Public user directory (for lookup by email / uid / peerId)
+            const pubCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+            unsubPublic = onSnapshot(pubCol, (snap) => {
+                publicUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            }, (err) => console.error('Public users snapshot error:', err));
+        }
+
+        // Check URL Add-Friend Invite
+        function checkPendingInvite() {
+            if (!pendingInvite || !currentUser) return;
+            if (pendingInvite.id === currentUser.uid || pendingInvite.id === myProfile?.peerId) {
+                showToast('That is your own Add-Friend link!');
+                pendingInvite = null;
+                clearUrlQuery();
+                return;
+            }
+            document.getElementById('invite-friend-name').innerText = pendingInvite.name;
+            document.getElementById('invite-friend-id').innerText = 'ID: ' + pendingInvite.id;
+            openModal('modal-accept-invite');
+        }
+
+        function clearUrlQuery() {
+            try {
+                const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
+                window.history.replaceState({}, document.title, cleanUrl);
+            } catch {}
+        }
+
+        window.confirmAcceptInvite = async () => {
+            if (!pendingInvite || !currentUser) return;
+            const invite = pendingInvite;
+            pendingInvite = null;
+            closeModal('modal-accept-invite');
+            clearUrlQuery();
+            await addFriendRecord(invite.id, invite.name, false);
+        };
+
+        window.declineInvite = () => {
+            pendingInvite = null;
+            closeModal('modal-accept-invite');
+            clearUrlQuery();
+        };
+
+        async function addFriendRecord(identifier, customName = '', favorite = false) {
+            if (!currentUser) return;
+            const idClean = String(identifier || '').trim();
+            if (!idClean) return showToast('Enter a link, Call ID, or email.');
+
+            // Look up in public directory
+            const match = publicUsers.find(u =>
+                u.uid === idClean ||
+                u.peerId === idClean ||
+                (u.email && u.email.toLowerCase() === idClean.toLowerCase())
+            );
+
+            const friendUid = match ? match.uid : idClean;
+            const friendPeerId = match ? (match.peerId || '') : (idClean.startsWith('ewan-') ? idClean : '');
+            const friendName = customName || (match ? match.name : idClean);
+            const friendAvatar = match?.avatar || DEFAULT_AVATAR;
+
+            const friendDoc = {
+                uid: friendUid,
+                peerId: friendPeerId,
+                name: friendName,
+                email: match?.email || '',
+                avatar: friendAvatar,
+                favorite: Boolean(favorite),
+                last: 'Added • Tap to chat or call',
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                updatedAt: Date.now()
+            };
+
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', friendUid), friendDoc);
+                // Also try adding yourself to their friend list if they have a matching UID
+                if (match && match.uid && match.uid !== currentUser.uid) {
+                    await setDoc(doc(db, 'artifacts', appId, 'users', match.uid, 'friends', currentUser.uid), {
+                        uid: currentUser.uid,
+                        peerId: myProfile.peerId,
+                        name: myProfile.name,
+                        email: myProfile.email || '',
+                        avatar: myProfile.avatar || DEFAULT_AVATAR,
+                        favorite: false,
+                        last: 'Added you via link!',
+                        time: friendDoc.time,
+                        updatedAt: Date.now()
+                    }).catch(() => {});
+                }
+                showToast(`${friendName} added to your account!`);
+                if (friendPeerId) ensureDataConnection(friendPeerId);
+            } catch (err) {
+                console.error("Add friend error:", err);
+                showToast('Could not save friend.');
+            }
+        }
+
+        // Manual Add Friend Modal
+        window.openAddFriendModal = () => {
+            document.getElementById('new-friend-input').value = '';
+            document.getElementById('new-friend-name').value = '';
+            document.getElementById('new-friend-fav').checked = false;
+            openModal('modal-add-friend');
+        };
+
+        window.saveManualFriend = async () => {
+            let raw = document.getElementById('new-friend-input').value.trim();
+            let name = document.getElementById('new-friend-name').value.trim();
+            const fav = document.getElementById('new-friend-fav').checked;
+
+            if (!raw) return showToast('Paste a friend link, Call ID, or email.');
+
+            // If user pasted a full ?add=... link, parse it
+            if (raw.includes('?add=')) {
+                try {
+                    const u = new URL(raw);
+                    const addVal = u.searchParams.get('add');
+                    const nVal = u.searchParams.get('name');
+                    if (addVal) raw = addVal;
+                    if (!name && nVal) name = nVal;
+                } catch {}
+            }
+
+            closeModal('modal-add-friend');
+            await addFriendRecord(raw, name, fav);
+        };
+
+        // Share Add-Friend Link Modal
+        window.openShareFriendModal = () => {
+            if (!myProfile) return;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?add=${encodeURIComponent(myProfile.uid)}&name=${encodeURIComponent(myProfile.name)}`;
+            document.getElementById('share-friend-link').value = shareUrl;
+            document.getElementById('wa-share-friend').href = `https://api.whatsapp.com/send?text=${encodeURIComponent('Add me on EWAN Video Call & Chat! ' + shareUrl)}`;
+            openModal('modal-share');
+        };
+
+        window.copyTextValue = (inputId, successMsg) => {
+            const box = document.getElementById(inputId);
+            box.select();
+            box.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(successMsg || 'Copied!');
+            } catch {
+                showToast('Select and copy the link manually.');
+            }
+        };
+
+        // PeerJS Setup
+        function initPeer(desiredId) {
+            if (typeof Peer === 'undefined') {
+                document.getElementById('my-peer-id').innerText = 'Call ID: offline';
+                return;
+            }
+            if (peer) { try { peer.destroy(); } catch {} }
+            peer = new Peer(desiredId, {
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' }
+                    ]
+                }
+            });
 
             peer.on('open', (id) => {
                 myPeerId = id;
@@ -373,32 +1108,53 @@
                 if (el) el.innerText = 'Call ID: ' + id;
             });
 
-            // Handle incoming P2P data (chat / images / in-call chat)
-            peer.on('connection', (conn) => {
-                registerDataConnection(conn);
+            peer.on('connection', (conn) => registerDataConnection(conn));
+
+            peer.on('call', (incomingCall) => {
+                pendingIncomingCall = incomingCall;
+                const match = friends.find(f => f.peerId === incomingCall.peer);
+                document.getElementById('incoming-caller-name').innerText = match ? match.name : incomingCall.peer;
+                openModal('modal-incoming-call');
             });
 
-            peer.on('call', async (incomingCall) => {
-                const accept = confirm(`Incoming EWAN video call from ${incomingCall.peer}. Answer?`);
-                if (!accept) return incomingCall.close();
-                await startMedia();
-                activeCall = incomingCall;
-                activeCallPeerId = incomingCall.peer;
-                ensureDataConnection(incomingCall.peer);
-                document.getElementById('partner-name').innerText = incomingCall.peer;
-                goScreen('scr-call');
-                incomingCall.answer(localStream);
-                incomingCall.on('stream', (remoteStream) => {
-                    document.getElementById('remoteVideo').srcObject = remoteStream;
-                });
+            peer.on('error', (err) => {
+                console.warn('PeerJS error:', err?.type || err);
             });
         }
 
+        window.answerIncomingCall = async () => {
+            closeModal('modal-incoming-call');
+            if (!pendingIncomingCall) return;
+            const call = pendingIncomingCall;
+            pendingIncomingCall = null;
+            try {
+                await startMedia();
+                activeCall = call;
+                activeCallPeerId = call.peer;
+                ensureDataConnection(call.peer);
+                const match = friends.find(f => f.peerId === call.peer);
+                document.getElementById('partner-name').innerText = match ? match.name : call.peer;
+                document.getElementById('partner-pic').src = match?.avatar || DEFAULT_AVATAR;
+                document.getElementById('call-status-chip').innerText = 'Live';
+                goScreen('scr-call');
+                call.answer(localStream);
+                call.on('stream', (remoteStream) => {
+                    document.getElementById('remoteVideo').srcObject = remoteStream;
+                });
+            } catch {
+                showToast('Camera & microphone permission required.');
+                call.close();
+            }
+        };
+
+        window.rejectIncomingCall = () => {
+            closeModal('modal-incoming-call');
+            if (pendingIncomingCall) { pendingIncomingCall.close(); pendingIncomingCall = null; }
+        };
+
         function ensureDataConnection(targetPeerId) {
             if (!peer || !targetPeerId || targetPeerId === myPeerId) return null;
-            if (dataConnections[targetPeerId] && dataConnections[targetPeerId].open) {
-                return dataConnections[targetPeerId];
-            }
+            if (dataConnections[targetPeerId]?.open) return dataConnections[targetPeerId];
             const conn = peer.connect(targetPeerId, { reliable: true });
             registerDataConnection(conn);
             return conn;
@@ -406,68 +1162,17 @@
 
         function registerDataConnection(conn) {
             dataConnections[conn.peer] = conn;
-            conn.on('open', () => {
-                if (activeChatPartner && activeChatPartner.peerId === conn.peer) {
-                    document.getElementById('chat-partner-peer').innerText = `Call ID: ${conn.peer} • Connected`;
-                }
-            });
             conn.on('data', (payload) => handleIncomingData(conn.peer, payload));
-            conn.on('close', () => {
-                if (activeChatPartner && activeChatPartner.peerId === conn.peer) {
-                    document.getElementById('chat-partner-peer').innerText = `Call ID: ${conn.peer} • Offline`;
-                }
-            });
-        }
-
-        function findOrCreateFriendByPeer(peerId, senderName) {
-            let f = friends.find(x => x.peerId === peerId);
-            if (!f) {
-                f = {
-                    id: 'f_' + Date.now(),
-                    name: senderName || peerId,
-                    peerId,
-                    favorite: false,
-                    unread: 0,
-                    avatar: DEFAULT_AVATAR,
-                    last: 'Connected via EWAN',
-                    time: 'Now',
-                    messages: []
-                };
-                friends.unshift(f);
-            }
-            return f;
         }
 
         function handleIncomingData(fromPeerId, data) {
             if (!data || typeof data !== 'object') return;
-            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
             if (data.type === 'incall') {
                 const msgs = document.getElementById('incall-chat-msgs');
                 msgs.innerHTML += `<div><strong>${escapeHtml(data.name || fromPeerId)}:</strong> ${escapeHtml(data.text)}</div>`;
                 msgs.scrollTop = msgs.scrollHeight;
-                return;
-            }
-
-            if (data.type === 'reaction') {
+            } else if (data.type === 'reaction') {
                 spawnFloatingEmoji(data.emoji);
-                return;
-            }
-
-            if (data.type === 'chat' || data.type === 'image') {
-                const f = findOrCreateFriendByPeer(fromPeerId, data.name);
-                if (!f.messages) f.messages = [];
-                f.messages.push({ sender: 'them', type: data.type === 'image' ? 'image' : 'text', text: data.text, time: data.time || now });
-                f.last = data.type === 'image' ? '📷 Photo received' : data.text;
-                f.time = data.time || now;
-
-                if (activeChatPartner && activeChatPartner.peerId === fromPeerId) {
-                    renderChatMessages();
-                } else {
-                    f.unread = (f.unread || 0) + 1;
-                }
-                saveFriends();
-                drawList();
             }
         }
 
@@ -475,65 +1180,28 @@
             if (!targetPeerId || !peer) return;
             const conn = ensureDataConnection(targetPeerId);
             if (!conn) return;
-            if (conn.open) {
-                conn.send(payload);
-            } else {
-                conn.once('open', () => conn.send(payload));
-            }
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            if (conn.open) conn.send(payload);
+            else conn.once('open', () => conn.send(payload));
         }
 
         function checkHashCallInvite() {
             const hash = window.location.hash || '';
             if (hash.startsWith('#call-')) {
                 const targetPeer = hash.replace('#call-', '').trim();
-                if (targetPeer && targetPeer !== myPeerId && confirm(`Join EWAN call ${targetPeer}?`)) {
-                    setTimeout(() => callFriend(targetPeer, DEFAULT_AVATAR, targetPeer), 1200);
+                if (targetPeer && targetPeer !== myPeerId) {
+                    showToast(`Joining call room ${targetPeer}...`);
+                    setTimeout(() => window.callFriend(targetPeer, DEFAULT_AVATAR, targetPeer), 1200);
                 }
             }
         }
 
-        function copyMyPeerId() {
-            if (!myPeerId) return alert('Still generating your Call ID...');
-            navigator.clipboard?.writeText(myPeerId);
-            alert('Copied your Call ID: ' + myPeerId + '\nShare this with friends so they can add you!');
-        }
-
-        function goScreen(id) {
+        // Navigation & Rendering
+        window.goScreen = (id) => {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
-        }
+        };
 
-        function loadPic(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const r = new FileReader();
-            r.onload = () => { picData = r.result; document.getElementById('avatar-img').src = picData; };
-            r.readAsDataURL(file);
-        }
-
-        function saveMe() {
-            const name = document.getElementById('name-input').value.trim();
-            const song = document.getElementById('song-input-init').value.trim() || 'Arabic Kuthu 🎵';
-            if (!name) return alert('Please enter your name');
-            myProfile = { name, avatar: picData || DEFAULT_AVATAR, song };
-            localStorage.setItem('ewan_profile', JSON.stringify(myProfile));
-            goToMain();
-        }
-
-        function goToMain() {
-            document.getElementById('my-pic').src = myProfile.avatar;
-            document.getElementById('my-name').innerText = myProfile.name;
-            document.getElementById('my-song').innerText = 'Online • ' + myProfile.song;
-            if (myPeerId) document.getElementById('my-peer-id').innerText = 'Call ID: ' + myPeerId;
-            goScreen('scr-main');
-            drawList();
-        }
-
-        function setTab(t) {
+        window.setTab = (t) => {
             currentTab = t;
             ['calls', 'chats', 'friends', 'settings'].forEach(tab => {
                 document.getElementById('top-tab-' + tab).classList.toggle('active', tab === t);
@@ -554,89 +1222,80 @@
                 filters.style.display = 'none';
                 drawSettingsList();
             }
-        }
+        };
 
-        function filterPill(filter, btn) {
+        window.filterPill = (filter, btn) => {
             currentFilter = filter;
             document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
             if (btn) btn.classList.add('active');
             if (filter === 'scheduled') drawScheduledOnly();
             else drawList();
-        }
-
-        function openAddFriendModal() {
-            document.getElementById('new-friend-name').value = '';
-            document.getElementById('new-friend-peer').value = '';
-            document.getElementById('new-friend-fav').checked = false;
-            document.getElementById('modal-add-friend').style.display = 'flex';
-        }
-
-        function saveNewFriend() {
-            const name = document.getElementById('new-friend-name').value.trim();
-            const peerId = document.getElementById('new-friend-peer').value.trim();
-            const favorite = document.getElementById('new-friend-fav').checked;
-            if (!name) return alert("Enter your friend's name");
-            friends.unshift({
-                id: 'f_' + Date.now(),
-                name,
-                peerId,
-                favorite,
-                unread: 0,
-                avatar: DEFAULT_AVATAR,
-                last: peerId ? ('ID: ' + peerId) : 'Added • Tap to call',
-                time: 'Now',
-                messages: []
-            });
-            saveFriends();
-            if (peerId) ensureDataConnection(peerId);
-            closeModal('modal-add-friend');
-            drawList();
-        }
-
-        function deleteFriend(id, e) {
-            e.stopPropagation();
-            if (!confirm('Remove this friend?')) return;
-            friends = friends.filter(f => f.id !== id);
-            saveFriends();
-            drawList();
-        }
+        };
 
         function drawList() {
             const list = document.getElementById('friend-list');
-            list.innerHTML = '';
             const items = currentFilter === 'favorites' ? friends.filter(f => f.favorite) : friends;
+            if (!items.length) {
+                list.innerHTML = `<div class="empty-state">No friends yet.<br>Tap <strong>SHARE LINK</strong> above or <strong>＋</strong> to add friends!</div>`;
+                return;
+            }
+            list.innerHTML = '';
             items.forEach(f => {
                 const div = document.createElement('div');
                 div.className = 'friend-row';
                 div.onclick = () => openChatWith(f);
                 div.innerHTML = `
-                    <img class="friend-pic" src="${f.avatar}">
+                    <img class="friend-pic" alt="${escapeHtml(f.name)}" src="${f.avatar || DEFAULT_AVATAR}">
                     <div class="friend-details">
                         <div class="friend-title-row">
                             <span class="friend-title">${f.favorite ? '⭐ ' : ''}${escapeHtml(f.name)}</span>
-                            <span class="friend-time">${f.time || 'Now'}</span>
+                            <span class="friend-time">${escapeHtml(f.time || '')}</span>
                         </div>
                         <div class="friend-sub-row">
                             <span class="friend-sub">${escapeHtml(f.last || 'Tap to chat')}</span>
-                            ${f.unread ? `<span class="unread-dot">${f.unread}</span>` : ''}
                         </div>
                     </div>
                     <div class="action-icon-box">
-                        <button class="call-icon" onclick="event.stopPropagation(); callFriend('${escapeHtml(f.name)}', '${f.avatar}', '${escapeHtml(f.peerId || '')}')">📹</button>
-                        <button class="del-icon" onclick="deleteFriend('${f.id}', event)">✕</button>
+                        <button class="call-icon" title="Video Call" onclick="event.stopPropagation(); callFriend('${escapeHtml(f.name)}', '${f.avatar || DEFAULT_AVATAR}', '${escapeHtml(f.peerId || '')}')">📹</button>
+                        <button class="del-icon" title="Remove" onclick="event.stopPropagation(); deleteFriend('${escapeHtml(f.id)}')">✕</button>
                     </div>
                 `;
                 list.appendChild(div);
             });
         }
 
+        window.deleteFriend = async (id) => {
+            if (!currentUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', id));
+                showToast('Friend removed.');
+            } catch {
+                showToast('Could not remove friend.');
+            }
+        };
+
         function drawScheduledOnly() {
             const list = document.getElementById('friend-list');
-            list.innerHTML = scheduledCalls.length ? '' : '<div style="text-align:center;padding:40px;color:var(--text-secondary);">No scheduled calls yet.</div>';
+            if (!scheduledCalls.length) {
+                list.innerHTML = `<div class="empty-state">No scheduled calls yet.<br>Open any chat and tap 📅 to schedule a call.</div>`;
+                return;
+            }
+            list.innerHTML = '';
             scheduledCalls.forEach(s => {
                 const div = document.createElement('div');
                 div.className = 'friend-row';
-                div.innerHTML = `<img class="friend-pic" src="${s.friendAvatar}"><div class="friend-details"><div class="friend-title">📅 ${escapeHtml(s.friendName)}</div><div class="friend-sub">${s.date} @ ${s.time} • ${escapeHtml(s.notes)}</div></div>`;
+                div.onclick = () => window.callFriend(s.friendName, s.friendAvatar || DEFAULT_AVATAR, s.peerId || '');
+                div.innerHTML = `
+                    <img class="friend-pic" alt="${escapeHtml(s.friendName)}" src="${s.friendAvatar || DEFAULT_AVATAR}">
+                    <div class="friend-details">
+                        <div class="friend-title-row">
+                            <span class="friend-title" style="color:var(--warning);">📅 ${escapeHtml(s.friendName)}</span>
+                            <span class="friend-time">${escapeHtml(s.date)}</span>
+                        </div>
+                        <div class="friend-sub">${escapeHtml(s.time)} • ${escapeHtml(s.notes)}</div>
+                    </div>
+                    <button class="call-icon">📹</button>
+                `;
                 list.appendChild(div);
             });
         }
@@ -644,196 +1303,194 @@
         function drawSettingsList() {
             document.getElementById('friend-list').innerHTML = `
                 <div class="settings-list">
-                    <div class="settings-item" onclick="changeTheme('dark')"><span>🌑 EWAN Dark</span><span>✓</span></div>
-                    <div class="settings-item" onclick="changeTheme('amoled')"><span>🖤 AMOLED</span><span>＞</span></div>
-                    <div class="settings-item" onclick="changeTheme('emerald')"><span>💚 Emerald</span><span>＞</span></div>
-                    <div class="settings-item" onclick="openShareQR()"><span>🔗 My Call Link</span><span>↗️</span></div>
+                    <div class="settings-item" onclick="applyTheme('dark', true)"><span>🌑 EWAN Dark Mode</span><span>${myProfile?.theme === 'dark' ? '✓' : '＞'}</span></div>
+                    <div class="settings-item" onclick="applyTheme('amoled', true)"><span>🖤 AMOLED Pitch Black</span><span>${myProfile?.theme === 'amoled' ? '✓' : '＞'}</span></div>
+                    <div class="settings-item" onclick="applyTheme('emerald', true)"><span>💚 Emerald Green</span><span>${myProfile?.theme === 'emerald' ? '✓' : '＞'}</span></div>
+                    <div class="settings-item" onclick="openShareFriendModal()"><span>🔗 Share Add-Friend Link</span><span>↗️</span></div>
+                    <div class="settings-item" onclick="openSearchMusic()"><span>🎵 Change Song on Repeat</span><span>✏️</span></div>
                 </div>
-                <div style="text-align:center;padding:20px;"><button onclick="logout()" style="background:none;border:none;color:#ea0038;font-weight:bold;cursor:pointer;">Log Out Profile</button></div>
+                <div style="text-align:center; padding:12px 16px; color:var(--text-secondary); font-size:12px;">
+                    Signed in as <strong>${escapeHtml(myProfile?.email || '')}</strong>
+                </div>
+                <div style="text-align:center; padding:10px 16px;">
+                    <button class="btn-secondary" style="color:var(--danger); border-color:rgba(234,0,56,0.35);" onclick="logout()">Sign Out</button>
+                </div>
             `;
         }
 
-        function changeTheme(t) { document.body.className = t === 'dark' ? '' : 'theme-' + t; }
+        window.applyTheme = async (theme, save = false) => {
+            document.body.className = theme === 'dark' ? '' : 'theme-' + theme;
+            if (myProfile) myProfile.theme = theme;
+            if (save && currentUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), { theme });
+                    showToast('Theme updated!');
+                    if (currentTab === 'settings') drawSettingsList();
+                } catch {}
+            }
+        };
 
-        function openChatWith(f) {
+        window.logout = async () => {
+            try {
+                if (peer) peer.destroy();
+                await signOut(auth);
+                showToast('Signed out.');
+            } catch {
+                showToast('Could not sign out.');
+            }
+        };
+
+        // CHAT (Firestore Persisted + Real-Time)
+        window.openChatWith = (f) => {
             activeChatPartner = f;
-            f.unread = 0;
-            saveFriends();
             document.getElementById('chat-partner-name').innerText = f.name;
-            const connected = f.peerId && dataConnections[f.peerId]?.open;
-            document.getElementById('chat-partner-peer').innerText = f.peerId
-                ? `Call ID: ${f.peerId}${connected ? ' • Connected' : ''}`
-                : 'No Call ID set';
-            document.getElementById('chat-partner-pic').src = f.avatar;
+            document.getElementById('chat-partner-peer').innerText = f.peerId ? `Call ID: ${f.peerId}` : 'Cloud synced chat';
+            document.getElementById('chat-partner-pic').src = f.avatar || DEFAULT_AVATAR;
             document.getElementById('scr-chat-detail').classList.add('active');
-            if (f.peerId) ensureDataConnection(f.peerId);
-            renderChatMessages();
-        }
-        function closeChat() { activeChatPartner = null; document.getElementById('scr-chat-detail').classList.remove('active'); drawList(); }
+
+            if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+            const roomId = getChatRoomId(currentUser.uid, f.uid || f.id);
+            const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'chats_' + roomId);
+            unsubMessages = onSnapshot(msgCol, (snap) => {
+                currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                currentMessages.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+                renderChatMessages();
+            }, (err) => console.error('Chat snapshot error:', err));
+        };
+
+        window.closeChat = () => {
+            if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+            activeChatPartner = null;
+            document.getElementById('scr-chat-detail').classList.remove('active');
+        };
 
         function renderChatMessages() {
             const box = document.getElementById('chat-messages-container');
+            if (!currentMessages.length) {
+                box.innerHTML = `<div class="empty-state" style="padding-top:60px;">Say hello to ${escapeHtml(activeChatPartner?.name || 'your friend')}! Messages are saved to your account.</div>`;
+                return;
+            }
             box.innerHTML = '';
-            (activeChatPartner.messages || []).forEach(m => {
+            currentMessages.forEach(m => {
+                const isMe = m.senderUid === currentUser?.uid;
                 const d = document.createElement('div');
-                d.className = `msg-bubble ${m.sender === 'me' ? 'outgoing' : 'incoming'}`;
+                d.className = `msg-bubble ${isMe ? 'outgoing' : 'incoming'}`;
                 d.innerHTML = m.type === 'image'
-                    ? `<img class="msg-img" src="${m.text}"><div class="msg-time">${m.time}</div>`
-                    : `<div>${escapeHtml(m.text)}</div><div class="msg-time">${m.time}</div>`;
+                    ? `<img class="msg-img" alt="photo" src="${m.text}"><div class="msg-time">${escapeHtml(m.time || '')}</div>`
+                    : `<div>${escapeHtml(m.text)}</div><div class="msg-time">${escapeHtml(m.time || '')}</div>`;
                 box.appendChild(d);
             });
             box.scrollTop = box.scrollHeight;
         }
 
-        function sendChatMessage() {
+        window.sendChatMessage = async () => {
             const input = document.getElementById('chat-input-text');
             const txt = input.value.trim();
-            if (!txt || !activeChatPartner) return;
-            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            activeChatPartner.messages.push({ sender: 'me', type: 'text', text: txt, time: now });
-            activeChatPartner.last = txt;
-            activeChatPartner.time = now;
-            saveFriends();
+            if (!txt || !activeChatPartner || !currentUser) return;
             input.value = '';
-            renderChatMessages();
+            await persistChatMessage('text', txt, txt);
+        };
 
-            if (activeChatPartner.peerId) {
-                sendP2PPayload(activeChatPartner.peerId, {
-                    type: 'chat',
-                    name: myProfile?.name || 'EWAN User',
-                    text: txt,
-                    time: now
+        window.sendChatImage = async (e) => {
+            const file = e.target.files[0];
+            if (!file || !activeChatPartner || !currentUser) return;
+            try {
+                const dataUrl = await compressImage(file, 480, 0.7);
+                await persistChatMessage('image', dataUrl, '📷 Photo');
+            } catch {
+                showToast('Could not send image.');
+            }
+        };
+
+        async function persistChatMessage(type, content, previewText) {
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const ts = Date.now();
+            const roomId = getChatRoomId(currentUser.uid, activeChatPartner.uid || activeChatPartner.id);
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'chats_' + roomId), {
+                    senderUid: currentUser.uid,
+                    senderName: myProfile.name,
+                    type,
+                    text: content,
+                    time: nowStr,
+                    ts
                 });
+                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', activeChatPartner.id), {
+                    last: previewText,
+                    time: nowStr,
+                    updatedAt: ts
+                }).catch(() => {});
+            } catch (err) {
+                console.error('Send message error:', err);
+                showToast('Failed to send message.');
             }
         }
 
-        function sendChatImage(e) {
-            const file = e.target.files[0];
-            if (!file || !activeChatPartner) return;
-            const r = new FileReader();
-            r.onload = () => {
-                const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                activeChatPartner.messages.push({ sender: 'me', type: 'image', text: r.result, time: now });
-                activeChatPartner.last = '📷 Photo sent';
-                activeChatPartner.time = now;
-                saveFriends();
-                renderChatMessages();
-
-                if (activeChatPartner.peerId) {
-                    sendP2PPayload(activeChatPartner.peerId, {
-                        type: 'image',
-                        name: myProfile?.name || 'EWAN User',
-                        text: r.result,
-                        time: now
-                    });
-                }
-            };
-            r.readAsDataURL(file);
-        }
-
-        function startCallFromChat() { callFriend(activeChatPartner.name, activeChatPartner.avatar, activeChatPartner.peerId || ''); }
+        // CALLING
+        window.startCallFromChat = () => {
+            if (!activeChatPartner) return;
+            window.callFriend(activeChatPartner.name, activeChatPartner.avatar || DEFAULT_AVATAR, activeChatPartner.peerId || '');
+        };
 
         async function startMedia() {
             localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
             document.getElementById('localVideo').srcObject = localStream;
         }
 
-        async function callFriend(name, avatar, peerId) {
-            let targetId = (peerId || '').trim();
-            if (!targetId) {
-                targetId = (prompt(`Enter ${name}'s EWAN Call ID (or leave blank for camera preview):`) || '').trim();
-            }
-            activeCallPeerId = targetId;
-            document.getElementById('partner-name').innerText = targetId ? `${name} (${targetId})` : `${name} (Preview)`;
+        window.callFriend = async (name, avatar, peerId) => {
+            activeCallPeerId = (peerId || '').trim();
+            document.getElementById('partner-name').innerText = name;
             document.getElementById('partner-pic').src = avatar || DEFAULT_AVATAR;
-            const shareId = myPeerId || 'room';
-            const link = `${location.origin}${location.pathname}#call-${shareId}`;
+            document.getElementById('call-status-chip').innerText = activeCallPeerId ? 'Calling...' : 'Preview Mode (No Peer ID)';
+            const link = `${window.location.origin}${window.location.pathname}#call-${myPeerId || 'room'}`;
             document.getElementById('wa-link').href = `https://api.whatsapp.com/send?text=${encodeURIComponent('Join my EWAN video call: ' + link)}`;
 
             goScreen('scr-call');
             try {
                 await startMedia();
-                if (targetId && peer) {
-                    ensureDataConnection(targetId);
-                    activeCall = peer.call(targetId, localStream);
+                if (activeCallPeerId && peer) {
+                    ensureDataConnection(activeCallPeerId);
+                    activeCall = peer.call(activeCallPeerId, localStream);
                     activeCall.on('stream', (remoteStream) => {
                         document.getElementById('remoteVideo').srcObject = remoteStream;
+                        document.getElementById('call-status-chip').innerText = 'Live';
                     });
                 } else {
                     document.getElementById('remoteVideo').srcObject = localStream;
                 }
             } catch {
-                alert('Camera and microphone permission are required for video calls.');
-                endCall();
+                showToast('Camera & microphone permission required.');
+                window.endCall();
             }
-        }
+        };
 
-        function openScheduleModal() { document.getElementById('sched-friend-name').innerText = activeChatPartner.name; document.getElementById('modal-schedule').style.display = 'flex'; }
-        function saveScheduleCall() {
-            const date = document.getElementById('sched-date').value;
-            const time = document.getElementById('sched-time').value;
-            const notes = document.getElementById('sched-notes').value.trim() || 'EWAN Video Call';
-            if (!date || !time) return alert('Choose both date and time');
-            scheduledCalls.push({ id: Date.now(), friendId: activeChatPartner.id, friendName: activeChatPartner.name, friendAvatar: activeChatPartner.avatar, date, time, notes });
-            localStorage.setItem('ewan_schedules', JSON.stringify(scheduledCalls));
-            closeModal('modal-schedule');
-            checkUpcomingSchedules();
-        }
-        function checkUpcomingSchedules() {
-            const banner = document.getElementById('upcoming-schedule-banner');
-            if (!scheduledCalls.length) return (banner.style.display = 'none');
-            const next = scheduledCalls[0];
-            document.getElementById('sched-banner-title').innerText = `Call with ${next.friendName}`;
-            document.getElementById('sched-banner-time').innerText = `${next.date} @ ${next.time}`;
-            banner.style.display = 'block';
-        }
-
-        function openSearchMusic() { document.getElementById('modal-music').style.display = 'flex'; searchMusic(''); }
-        function searchMusic(q) {
-            const songs = ['Arabic Kuthu - Anirudh', 'Illuminati - Sushin Shyam', 'Perfect - Ed Sheeran', 'Blinding Lights - The Weeknd'];
-            const box = document.getElementById('music-results');
-            box.innerHTML = '';
-            songs.filter(s => s.toLowerCase().includes(q.toLowerCase())).forEach(s => {
-                const d = document.createElement('div');
-                d.style.cssText = 'padding:10px;background:var(--surface-light);border-radius:8px;cursor:pointer;';
-                d.innerText = s + ' 🎵';
-                d.onclick = () => { myProfile.song = s + ' 🎵'; localStorage.setItem('ewan_profile', JSON.stringify(myProfile)); goToMain(); closeModal('modal-music'); };
-                box.appendChild(d);
-            });
-        }
-
-        function openShareQR() {
-            const id = myPeerId || 'connecting';
-            document.getElementById('share-link-box').value = `${location.origin}${location.pathname}#call-${id}`;
-            document.getElementById('modal-share').style.display = 'flex';
-        }
-        function copyShareLink() {
-            const box = document.getElementById('share-link-box');
-            navigator.clipboard?.writeText(box.value);
-            alert('Copied link!');
-        }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-        function setCallFilter(filter, btn) {
+        window.setCallFilter = (filter, btn) => {
             document.querySelectorAll('.filter-pill-call').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
             const v = document.getElementById('remoteVideo');
             v.className = filter === 'normal' ? '' : 'filter-' + filter;
-        }
+        };
+
         function spawnFloatingEmoji(emoji) {
             const f = document.createElement('div');
             f.className = 'floating-emoji';
             f.innerText = emoji;
-            f.style.left = Math.floor(Math.random() * 60 + 20) + '%';
+            f.style.left = Math.floor(Math.random() * 55 + 20) + '%';
             document.getElementById('scr-call').appendChild(f);
-            setTimeout(() => f.remove(), 2500);
+            setTimeout(() => f.remove(), 2400);
         }
-        function sendReaction(emoji) {
+
+        window.sendReaction = (emoji) => {
             spawnFloatingEmoji(emoji);
             if (activeCallPeerId) sendP2PPayload(activeCallPeerId, { type: 'reaction', emoji });
-        }
-        function toggleIncallChat() { const b = document.getElementById('incall-chat-box'); b.style.display = b.style.display === 'flex' ? 'none' : 'flex'; }
-        function sendIncallMessage() {
+        };
+
+        window.toggleIncallChat = () => {
+            const b = document.getElementById('incall-chat-box');
+            b.style.display = b.style.display === 'flex' ? 'none' : 'flex';
+        };
+
+        window.sendIncallMessage = () => {
             const i = document.getElementById('incall-chat-input');
             const txt = i.value.trim();
             if (!txt) return;
@@ -844,11 +1501,104 @@
             if (activeCallPeerId) {
                 sendP2PPayload(activeCallPeerId, { type: 'incall', name: myProfile?.name || 'Friend', text: txt });
             }
+        };
+
+        window.toggleAudio = () => {
+            const t = localStream?.getAudioTracks()[0];
+            if (!t) return;
+            t.enabled = !t.enabled;
+            document.getElementById('btn-audio').innerText = t.enabled ? '🎙️' : '🔇';
+        };
+
+        window.toggleVideo = () => {
+            const t = localStream?.getVideoTracks()[0];
+            if (!t) return;
+            t.enabled = !t.enabled;
+            document.getElementById('btn-video').innerText = t.enabled ? '📷' : '🚫';
+        };
+
+        window.endCall = () => {
+            if (activeCall) { try { activeCall.close(); } catch {} activeCall = null; }
+            if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+            activeCallPeerId = '';
+            goScreen('scr-main');
+        };
+
+        // SCHEDULING (Firestore Persisted)
+        window.openScheduleModal = () => {
+            if (!activeChatPartner) return;
+            document.getElementById('sched-friend-name').innerText = activeChatPartner.name;
+            openModal('modal-schedule');
+        };
+
+        window.saveScheduleCall = async () => {
+            if (!currentUser || !activeChatPartner) return;
+            const date = document.getElementById('sched-date').value;
+            const time = document.getElementById('sched-time').value;
+            const notes = document.getElementById('sched-notes').value.trim() || 'EWAN Video Call';
+            if (!date || !time) return showToast('Please choose both date and time.');
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'schedules'), {
+                    friendId: activeChatPartner.uid || activeChatPartner.id,
+                    friendName: activeChatPartner.name,
+                    friendAvatar: activeChatPartner.avatar || DEFAULT_AVATAR,
+                    peerId: activeChatPartner.peerId || '',
+                    date,
+                    time,
+                    notes,
+                    createdAt: Date.now()
+                });
+                closeModal('modal-schedule');
+                showToast('Call scheduled & saved!');
+            } catch {
+                showToast('Could not save schedule.');
+            }
+        };
+
+        function checkUpcomingSchedules() {
+            const banner = document.getElementById('upcoming-schedule-banner');
+            if (!scheduledCalls.length) { banner.style.display = 'none'; return; }
+            const next = scheduledCalls[0];
+            document.getElementById('sched-banner-title').innerText = `Call with ${next.friendName}`;
+            document.getElementById('sched-banner-time').innerText = `${next.date} @ ${next.time} • ${next.notes}`;
+            banner.style.display = 'block';
         }
-        function toggleAudio() { const t = localStream?.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; document.getElementById('btn-audio').innerText = t.enabled ? '🎙️' : '🔇'; }
-        function toggleVideo() { const t = localStream?.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; document.getElementById('btn-video').innerText = t.enabled ? '📷' : '🚫'; }
-        function endCall() { activeCall?.close(); activeCallPeerId = ''; localStream?.getTracks().forEach(t => t.stop()); goToMain(); }
-        function logout() { localStorage.removeItem('ewan_profile'); location.reload(); }
+
+        // MUSIC PICKER
+        window.openSearchMusic = () => { openModal('modal-music'); window.searchMusic(''); };
+        window.searchMusic = (q) => {
+            const songs = [
+                'Arabic Kuthu - Anirudh',
+                'Manasilaayo - Anirudh',
+                'Illuminati - Sushin Shyam',
+                'Kurchi Madathapetti - Thaman S',
+                'Hukum - Anirudh',
+                'Perfect - Ed Sheeran',
+                'Blinding Lights - The Weeknd'
+            ];
+            const box = document.getElementById('music-results');
+            box.innerHTML = '';
+            songs.filter(s => s.toLowerCase().includes((q || '').toLowerCase())).forEach(s => {
+                const d = document.createElement('div');
+                d.style.cssText = 'padding:11px;background:var(--surface-light);border-radius:10px;cursor:pointer;font-size:13px;';
+                d.innerText = s + ' 🎵';
+                d.onclick = async () => {
+                    const songText = s + ' 🎵';
+                    myProfile.song = songText;
+                    document.getElementById('my-song').innerText = 'Online • ' + songText;
+                    closeModal('modal-music');
+                    if (currentUser) {
+                        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), { song: songText }).catch(() => {});
+                        showToast('Song updated!');
+                    }
+                };
+                box.appendChild(d);
+            });
+        };
+
+        // Modals
+        window.openModal = (id) => document.getElementById(id).classList.add('active');
+        window.closeModal = (id) => document.getElementById(id).classList.remove('active');
     </script>
 </body>
 </html>
