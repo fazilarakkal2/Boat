@@ -666,38 +666,38 @@
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
             signInWithCustomToken,
-            signInAnonymously,
-            onAuthStateChanged,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            updateDoc,
-            deleteDoc,
-            addDoc,
-            collection,
-            onSnapshot,
-            getDocs
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>";
-
-        // Firebase environment configuration
+        // Firebase environment configuration with fallback to ewan-app-df41a project
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'ewan-pro-app';
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" };
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBo7V4QDaJAbGnN4DUppHVizUMGGBjiN0s",
+            authDomain: "ewan-app-df41a.firebaseapp.com",
+            projectId: "ewan-app-df41a",
+            storageBucket: "ewan-app-df41a.firebasestorage.app",
+            messagingSenderId: "214696666811",
+            appId: "1:214696666811:web:1a424a844d5e5c00686b9e",
+            measurementId: "G-ZYLV05NGDW"
+        };
+        let firebaseConfig = DEFAULT_FIREBASE_CONFIG;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            try {
+                const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                if (parsed && parsed.apiKey) firebaseConfig = parsed;
+            } catch (parseErr) {
+                console.warn('Using default Firebase config:', parseErr);
+            }
+        }
 
         let app, auth, db;
+        let firebaseReady = false;
         try {
             app = initializeApp(firebaseConfig);
             auth = getAuth(app);
             db = getFirestore(app);
+            window.EWAN_FIREBASE = { app, auth, db };
+            firebaseReady = true;
         } catch (err) {
             console.error("Firebase init error:", err);
+            showToast('Firebase connection issue. Check config or network.');
         }
 
         // App State
@@ -811,7 +811,10 @@
         };
 
         window.submitAuth = async () => {
-            if (!auth) return showToast('Firebase is not configured.');
+            if (!firebaseReady || !auth || !db) {
+                showToast('Firebase failed to initialize. Check network/console.');
+                return;
+            }
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
             const status = document.getElementById('auth-status');
@@ -862,7 +865,7 @@
         };
 
         // Observe Auth State
-        if (auth) {
+        if (firebaseReady && auth) {
             onAuthStateChanged(auth, async (user) => {
                 currentUser = user;
                 if (user) {
@@ -871,6 +874,10 @@
                     cleanupListeners();
                     goScreen('scr-auth');
                 }
+            });
+        } else {
+            goScreen('scr-auth');
+        }
             });
         }
 
