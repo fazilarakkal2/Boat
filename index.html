@@ -52,7 +52,7 @@
 
         /* AUTH SCREEN */
         .auth-container {
-            padding: 28px 20px;
+            padding: 24px 18px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -61,20 +61,20 @@
             overflow-y: auto;
             text-align: center;
         }
-        .logo { font-size: 42px; font-weight: 900; color: var(--accent-color); letter-spacing: 5px; margin-bottom: 4px; }
-        .tagline { color: var(--text-secondary); font-size: 12px; letter-spacing: 2px; margin-bottom: 20px; text-transform: uppercase; }
+        .logo { font-size: 40px; font-weight: 900; color: var(--accent-color); letter-spacing: 5px; margin-bottom: 4px; }
+        .tagline { color: var(--text-secondary); font-size: 12px; letter-spacing: 2px; margin-bottom: 16px; text-transform: uppercase; }
         .auth-card {
             width: 100%;
-            max-width: 360px;
+            max-width: 365px;
             background: var(--surface-color);
             border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 22px 18px;
+            border-radius: 22px;
+            padding: 20px 18px;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 10px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
         }
         .auth-toggle {
             display: flex;
@@ -82,24 +82,21 @@
             background: var(--surface-light);
             border-radius: 14px;
             padding: 4px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
         .auth-toggle button {
             flex: 1;
             border: none;
             background: transparent;
             color: var(--text-secondary);
-            padding: 9px;
+            padding: 10px;
             border-radius: 10px;
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
         }
-        .auth-toggle button.active {
-            background: var(--accent-color);
-            color: #0b141a;
-        }
-        .avatar-box { position: relative; margin: 6px 0 8px; width: 92px; height: 92px; cursor: pointer; }
+        .auth-toggle button.active { background: var(--accent-color); color: #0b141a; }
+        .avatar-box { position: relative; margin: 4px 0 6px; width: 92px; height: 92px; cursor: pointer; }
         .avatar-img {
             width: 92px; height: 92px; border-radius: 50%; object-fit: cover;
             border: 3px solid var(--accent-color); background: var(--surface-light);
@@ -126,20 +123,19 @@
             background: var(--accent-color);
             color: #0b141a;
             border: none;
-            padding: 13px 24px;
+            padding: 13px 22px;
             border-radius: 25px;
             font-weight: 800;
             font-size: 15px;
             width: 100%;
             cursor: pointer;
-            transition: transform 0.1s, background 0.2s;
         }
-        .btn-green:active { transform: scale(0.98); background: var(--accent-hover); }
+        .btn-green:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-secondary {
             background: var(--surface-light);
             color: var(--text-primary);
             border: 1px solid var(--border-color);
-            padding: 11px 18px;
+            padding: 11px 16px;
             border-radius: 14px;
             font-size: 13px;
             font-weight: 600;
@@ -150,10 +146,10 @@
             background: #25D366;
             color: #06210f;
             border: none;
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-radius: 25px;
             font-weight: 800;
-            font-size: 14px;
+            font-size: 13px;
             width: 100%;
             cursor: pointer;
             text-decoration: none;
@@ -163,7 +159,7 @@
             gap: 8px;
         }
         .pending-invite-pill {
-            background: rgba(0, 168, 132, 0.15);
+            background: rgba(0, 168, 132, 0.16);
             border: 1px solid var(--accent-color);
             color: var(--accent-color);
             padding: 8px 14px;
@@ -171,8 +167,16 @@
             font-size: 12px;
             font-weight: 600;
             width: 100%;
-            max-width: 360px;
-            margin-bottom: 12px;
+            max-width: 365px;
+            margin-bottom: 10px;
+        }
+        .mode-badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--surface-light);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
         }
 
         /* TOP NAV */
@@ -197,9 +201,9 @@
 
         /* HEADER */
         .header-section { padding: 14px 16px 6px; background: var(--bg-color); }
-        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
         .header-title { font-size: 26px; font-weight: 800; }
-        .header-icons { display: flex; gap: 10px; align-items: center; }
+        .header-icons { display: flex; gap: 8px; align-items: center; }
         .icon-btn {
             background: var(--surface-light);
             border: 1px solid var(--border-color);
@@ -207,9 +211,19 @@
             width: 36px; height: 36px;
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            font-size: 17px; cursor: pointer;
+            font-size: 16px; cursor: pointer;
         }
-        .icon-btn.plus { background: var(--accent-color); color: #0b141a; border: none; font-weight: 900; font-size: 20px; }
+        .btn-add-pill {
+            background: var(--accent-color);
+            color: #0b141a;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
 
         /* FILTER PILLS */
         .filters-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; scrollbar-width: none; }
@@ -274,7 +288,6 @@
         .friend-time { font-size: 11px; color: var(--text-secondary); flex-shrink: 0; }
         .friend-sub-row { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; gap: 8px; }
         .friend-sub { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .unread-dot { background: var(--accent-color); color: #0b141a; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px; }
         .action-icon-box { display: flex; gap: 4px; align-items: center; }
         .call-icon, .del-icon { background: none; border: none; padding: 7px; cursor: pointer; border-radius: 50%; }
         .call-icon { font-size: 18px; color: var(--accent-color); }
@@ -411,9 +424,9 @@
         #toast {
             position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
             background: #202c33; color: #e9edef; border: 1px solid var(--accent-color);
-            padding: 10px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
-            z-index: 6000; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-            max-width: 90vw; text-align: center;
+            padding: 10px 16px; border-radius: 18px; font-size: 12px; font-weight: 600;
+            z-index: 6000; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+            max-width: 92vw; text-align: center; line-height: 1.35;
         }
         .empty-state { text-align: center; padding: 48px 24px; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
     </style>
@@ -431,25 +444,26 @@
 
         <div class="auth-card">
             <div class="auth-toggle">
-                <button id="tab-login" class="active" onclick="setAuthMode('login')">Sign In</button>
-                <button id="tab-signup" onclick="setAuthMode('signup')">Create Account</button>
+                <button id="tab-login" onclick="setAuthMode('login')">Sign In</button>
+                <button id="tab-signup" class="active" onclick="setAuthMode('signup')">Create Account</button>
             </div>
 
-            <div id="signup-extra" style="display:none; width:100%; flex-direction:column; align-items:center; gap:10px;">
+            <div id="signup-extra" style="display:flex; width:100%; flex-direction:column; align-items:center; gap:10px;">
                 <div class="avatar-box" onclick="document.getElementById('pic-input').click()">
                     <img id="avatar-img" class="avatar-img" alt="Avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>">
                     <div class="cam-icon">📷</div>
                 </div>
                 <input type="file" id="pic-input" accept="image/*" style="display:none;" onchange="loadAvatar(event)">
-                <input type="text" id="auth-name" placeholder="Full Name" maxlength="24">
+                <input type="text" id="auth-name" placeholder="Full Name" value="Fazil311" maxlength="24">
                 <input type="text" id="auth-song" placeholder="🎵 Song on Repeat (optional)" value="Arabic Kuthu 🎵">
             </div>
 
             <input type="email" id="auth-email" placeholder="Email Address" autocomplete="email">
             <input type="password" id="auth-password" placeholder="Password (min 6 chars)" autocomplete="current-password">
 
-            <button id="auth-submit-btn" class="btn-green" onclick="submitAuth()">Sign In to EWAN</button>
+            <button id="auth-submit-btn" class="btn-green" onclick="submitAuth()">Create Account & Start</button>
             <div id="auth-status" style="font-size:12px; color:var(--text-secondary);"></div>
+            <span id="storage-mode-badge" class="mode-badge">Firebase: initializing...</span>
         </div>
     </div>
 
@@ -468,7 +482,7 @@
                 <div class="header-icons">
                     <button class="icon-btn" title="Song on Repeat" onclick="openSearchMusic()">🎵</button>
                     <button class="icon-btn" title="Share Add-Friend Link" onclick="openShareFriendModal()">🔗</button>
-                    <button class="icon-btn plus" title="Add Friend" onclick="openAddFriendModal()">＋</button>
+                    <button class="btn-add-pill" onclick="openAddFriendModal()">+ Add Friend</button>
                 </div>
             </div>
         </div>
@@ -521,7 +535,7 @@
             <img id="chat-partner-pic" alt="Partner" src="" style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
             <div class="chat-header-info">
                 <div id="chat-partner-name" style="font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Partner</div>
-                <div id="chat-partner-peer" style="font-size:11px; color:var(--accent-color);">Cloud synced</div>
+                <div id="chat-partner-peer" style="font-size:11px; color:var(--accent-color);">Synced chat</div>
             </div>
             <button class="icon-btn" onclick="startCallFromChat()">📹</button>
             <button class="icon-btn" onclick="openScheduleModal()">📅</button>
@@ -599,17 +613,17 @@
         </div>
     </div>
 
-    <!-- MODAL: ADD FRIEND MANUALLY / BY LINK -->
+    <!-- MODAL: ADD FRIEND (Name, Call ID, Favorite) -->
     <div id="modal-add-friend" class="modal">
         <div class="modal-content">
             <div class="modal-title">➕ Add Friend</div>
-            <p style="font-size:12px; color:var(--text-secondary); text-align:center;">Paste a friend's invite link, Call ID, or email address.</p>
-            <input type="text" id="new-friend-input" placeholder="Paste link, Call ID, or email...">
-            <input type="text" id="new-friend-name" placeholder="Friend's Name (optional)">
+            <p style="font-size:12px; color:var(--text-secondary); text-align:center;">Enter a friend's Name and Call ID (or paste an ?add= link / email).</p>
+            <input type="text" id="new-friend-name" placeholder="Friend's Name (e.g. Ali)">
+            <input type="text" id="new-friend-input" placeholder="Call ID, ?add= link, or email">
             <label style="font-size:12px; color:var(--text-secondary); display:flex; gap:8px; align-items:center;">
                 <input type="checkbox" id="new-friend-fav"> Mark as Favorite
             </label>
-            <button class="btn-green" onclick="saveManualFriend()">Add to My Account</button>
+            <button class="btn-green" onclick="saveManualFriend()">Save Friend</button>
             <button class="btn-secondary" onclick="closeModal('modal-add-friend')">Cancel</button>
         </div>
     </div>
@@ -658,17 +672,32 @@
         </div>
     </div>
 
-    <!-- FIREBASE + APP LOGIC -->
+    <!-- FIREBASE v11 MODULAR CDN + APP LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
             getAuth,
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
-            signInWithCustomToken,
-        // Firebase environment configuration with fallback to ewan-app-df41a project
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            collection,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238696a0'><circle cx='12' cy='8' r='4'/><path d='M12 14c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z'/></svg>";
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'ewan-pro-app';
-        const DEFAULT_FIREBASE_CONFIG = {
+
+        const firebaseConfig = {
             apiKey: "AIzaSyBo7V4QDaJAbGnN4DUppHVizUMGGBjiN0s",
             authDomain: "ewan-app-df41a.firebaseapp.com",
             projectId: "ewan-app-df41a",
@@ -677,27 +706,22 @@
             appId: "1:214696666811:web:1a424a844d5e5c00686b9e",
             measurementId: "G-ZYLV05NGDW"
         };
-        let firebaseConfig = DEFAULT_FIREBASE_CONFIG;
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-            try {
-                const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-                if (parsed && parsed.apiKey) firebaseConfig = parsed;
-            } catch (parseErr) {
-                console.warn('Using default Firebase config:', parseErr);
-            }
-        }
 
         let app, auth, db;
         let firebaseReady = false;
+        let storageMode = 'firebase'; // 'firebase' | 'local-fallback'
+
         try {
             app = initializeApp(firebaseConfig);
             auth = getAuth(app);
             db = getFirestore(app);
             window.EWAN_FIREBASE = { app, auth, db };
             firebaseReady = true;
+            setBadge('Firebase: ready (with local fallback)');
         } catch (err) {
-            console.error("Firebase init error:", err);
-            showToast('Firebase connection issue. Check config or network.');
+            storageMode = 'local-fallback';
+            setBadge('Local account fallback active');
+            showToast(`Firebase init error (${err?.code || 'init'}): ${err?.message || err}`);
         }
 
         // App State
@@ -710,15 +734,16 @@
         let currentTab = 'chats';
         let currentFilter = 'all';
         let activeChatPartner = null;
-        let authMode = 'login';
+        let authMode = 'signup';
         let pendingAvatarData = '';
         let pendingInvite = null;
 
-        // Unsubscribe refs
+        // Unsubscribe & poll refs
         let unsubFriends = null;
         let unsubSchedules = null;
         let unsubMessages = null;
         let unsubPublic = null;
+        let localChatPoll = null;
 
         // PeerJS State
         let peer = null;
@@ -728,6 +753,11 @@
         let pendingIncomingCall = null;
         let activeCallPeerId = '';
         let dataConnections = {};
+
+        function setBadge(text) {
+            const b = document.getElementById('storage-mode-badge');
+            if (b) b.innerText = text;
+        }
 
         // Parse URL ?add=... invite immediately
         (function parseInviteFromUrl() {
@@ -744,18 +774,17 @@
                     }
                 }
             } catch (e) {
-                console.warn("Invite parse error", e);
+                console.warn('Invite parse error', e);
             }
         })();
 
-        // Helper: Toast Notification (replaces alert)
         let toastTimer;
         function showToast(msg) {
             const el = document.getElementById('toast');
             el.innerText = msg;
             el.style.display = 'block';
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
         }
 
         function escapeHtml(str) {
@@ -766,8 +795,19 @@
             return [String(uidA), String(uidB)].sort().join('__');
         }
 
-        // Compress uploaded avatar/images so they fit safely inside Firestore documents
-        function compressImage(file, maxSize = 260, quality = 0.72) {
+        // LocalStorage mirror helpers
+        function mirrorKey(uid, suffix) { return `ewan_${uid}_${suffix}`; }
+        function saveLocalMirror(uid, suffix, data) {
+            try { localStorage.setItem(mirrorKey(uid, suffix), JSON.stringify(data)); } catch {}
+        }
+        function loadLocalMirror(uid, suffix, fallback) {
+            try {
+                const raw = localStorage.getItem(mirrorKey(uid, suffix));
+                return raw ? JSON.parse(raw) : fallback;
+            } catch { return fallback; }
+        }
+
+        function compressImage(file, maxSize = 240, quality = 0.72) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
@@ -789,7 +829,6 @@
             });
         }
 
-        // Auth UI Toggle
         window.setAuthMode = (mode) => {
             authMode = mode;
             document.getElementById('tab-login').classList.toggle('active', mode === 'login');
@@ -810,14 +849,34 @@
             }
         };
 
+        function enterLocalFallbackAccount(email, name, song) {
+            storageMode = 'local-fallback';
+            setBadge('Local account fallback active');
+            const safeId = 'local_' + btoa(email.toLowerCase()).replace(/[^a-zA-Z0-9]/g, '').slice(0, 14);
+            const existing = loadLocalMirror(safeId, 'profile', null);
+            const profile = existing || {
+                uid: safeId,
+                email: email.toLowerCase(),
+                name: name || email.split('@')[0],
+                song: song || 'Arabic Kuthu 🎵',
+                peerId: 'ewan-' + safeId.slice(6, 12).toLowerCase(),
+                avatar: pendingAvatarData || DEFAULT_AVATAR,
+                theme: 'dark',
+                isLocalFallback: true
+            };
+            saveLocalMirror(safeId, 'profile', profile);
+            localStorage.setItem('ewan_last_local_uid', safeId);
+            currentUser = { uid: safeId, email: profile.email, isLocalFallback: true };
+            activateAccountSession(profile);
+        }
+
         window.submitAuth = async () => {
-            if (!firebaseReady || !auth || !db) {
-                showToast('Firebase failed to initialize. Check network/console.');
-                return;
-            }
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+            const song = document.getElementById('auth-song').value.trim() || 'Arabic Kuthu 🎵';
             const status = document.getElementById('auth-status');
+            const btn = document.getElementById('auth-submit-btn');
 
             if (!email || !password) {
                 status.innerText = 'Please enter both email and password.';
@@ -828,11 +887,18 @@
                 return;
             }
 
-            status.innerText = authMode === 'signup' ? 'Creating your account...' : 'Signing in...';
+            btn.disabled = true;
+            status.innerText = authMode === 'signup' ? 'Creating account...' : 'Signing in...';
+
+            if (!firebaseReady || !auth || !db) {
+                showToast('Firebase unavailable — entering local account mode so you can add friends.');
+                enterLocalFallbackAccount(email, name, song);
+                btn.disabled = false;
+                return;
+            }
+
             try {
                 if (authMode === 'signup') {
-                    const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
-                    const song = document.getElementById('auth-song').value.trim() || 'Arabic Kuthu 🎵';
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
                     const uid = cred.user.uid;
                     const peerId = 'ewan-' + uid.slice(0, 6).toLowerCase() + Math.random().toString(36).slice(2, 4);
@@ -846,39 +912,53 @@
                         theme: 'dark',
                         updatedAt: Date.now()
                     };
-                    await setDoc(doc(db, 'artifacts', appId, 'users', uid, 'profile', 'main'), profile);
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', uid), {
-                        uid,
-                        email: email.toLowerCase(),
-                        name,
-                        song,
-                        peerId,
-                        avatar: profile.avatar
-                    });
-                    showToast('Account created & saved!');
+                    saveLocalMirror(uid, 'profile', profile);
+                    try {
+                        await setDoc(doc(db, 'artifacts', appId, 'users', uid, 'profile', 'main'), profile);
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', uid), {
+                            uid, email: profile.email, name, song, peerId, avatar: profile.avatar
+                        });
+                    } catch (fsErr) {
+                        showToast(`Firestore save warning (${fsErr?.code || 'error'}): ${fsErr?.message || fsErr}`);
+                    }
+                    showToast('Account created!');
                 } else {
                     await signInWithEmailAndPassword(auth, email, password);
                 }
             } catch (err) {
-                status.innerText = err.message || 'Authentication failed.';
+                const code = err?.code || 'auth/error';
+                const msg = err?.message || 'Authentication failed.';
+                status.innerText = `${code}: ${msg}`;
+                showToast(`Auth error (${code}): ${msg}`);
+                // Fallback local account so user is NEVER stuck unable to add friends
+                enterLocalFallbackAccount(email, name, song);
+                showToast('Opened local account fallback so you can add friends & test calls.');
+            } finally {
+                btn.disabled = false;
             }
         };
 
-        // Observe Auth State
         if (firebaseReady && auth) {
             onAuthStateChanged(auth, async (user) => {
-                currentUser = user;
                 if (user) {
-                    await loadUserAccount(user);
-                } else {
+                    storageMode = 'firebase';
+                    setBadge('Firebase Cloud Sync');
+                    currentUser = user;
+                    await loadFirebaseUserAccount(user);
+                } else if (!currentUser?.isLocalFallback) {
                     cleanupListeners();
                     goScreen('scr-auth');
                 }
             });
         } else {
-            goScreen('scr-auth');
-        }
-            });
+            const lastLocalUid = localStorage.getItem('ewan_last_local_uid');
+            if (lastLocalUid) {
+                const saved = loadLocalMirror(lastLocalUid, 'profile', null);
+                if (saved) {
+                    currentUser = { uid: saved.uid, email: saved.email, isLocalFallback: true };
+                    activateAccountSession(saved);
+                }
+            }
         }
 
         function cleanupListeners() {
@@ -886,74 +966,92 @@
             if (unsubSchedules) { unsubSchedules(); unsubSchedules = null; }
             if (unsubMessages) { unsubMessages(); unsubMessages = null; }
             if (unsubPublic) { unsubPublic(); unsubPublic = null; }
+            if (localChatPoll) { clearInterval(localChatPoll); localChatPoll = null; }
         }
 
-        async function loadUserAccount(user) {
+        async function loadFirebaseUserAccount(user) {
+            const localProfile = loadLocalMirror(user.uid, 'profile', null);
+            let profile = localProfile || {
+                uid: user.uid,
+                email: (user.email || '').toLowerCase(),
+                name: (user.email || 'EWAN User').split('@')[0],
+                song: 'Arabic Kuthu 🎵',
+                peerId: 'ewan-' + user.uid.slice(0, 6).toLowerCase(),
+                avatar: DEFAULT_AVATAR,
+                theme: 'dark'
+            };
+
             try {
                 const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
                 const snap = await getDoc(profileRef);
                 if (snap.exists()) {
-                    myProfile = snap.data();
+                    profile = snap.data();
                 } else {
-                    const fallbackPeer = 'ewan-' + user.uid.slice(0, 6).toLowerCase();
-                    myProfile = {
-                        uid: user.uid,
-                        email: (user.email || '').toLowerCase(),
-                        name: (user.email || 'EWAN User').split('@')[0],
-                        song: 'Arabic Kuthu 🎵',
-                        peerId: fallbackPeer,
-                        avatar: DEFAULT_AVATAR,
-                        theme: 'dark'
-                    };
-                    await setDoc(profileRef, myProfile);
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid), myProfile);
+                    await setDoc(profileRef, profile);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid), profile);
                 }
-
-                applyTheme(myProfile.theme || 'dark', false);
-                document.getElementById('my-pic').src = myProfile.avatar || DEFAULT_AVATAR;
-                document.getElementById('my-name').innerText = myProfile.name;
-                document.getElementById('my-song').innerText = 'Online • ' + (myProfile.song || 'Song on repeat? 🎵');
-                goScreen('scr-main');
-
-                initPeer(myProfile.peerId);
-                subscribeUserData(user.uid);
-                checkPendingInvite();
-                checkHashCallInvite();
+                saveLocalMirror(user.uid, 'profile', profile);
             } catch (err) {
-                console.error("Error loading profile:", err);
-                showToast('Could not load account data.');
+                showToast(`Profile sync warning (${err?.code || 'firestore'}): ${err?.message || err}`);
             }
+
+            activateAccountSession(profile);
+            subscribeFirebaseData(user.uid);
         }
 
-        function subscribeUserData(uid) {
-            if (!currentUser) return;
+        function activateAccountSession(profile) {
+            myProfile = profile;
+            applyTheme(profile.theme || 'dark', false);
+            document.getElementById('my-pic').src = profile.avatar || DEFAULT_AVATAR;
+            document.getElementById('my-name').innerText = profile.name;
+            document.getElementById('my-song').innerText = 'Online • ' + (profile.song || 'Song on repeat? 🎵');
+            goScreen('scr-main');
+
+            friends = loadLocalMirror(profile.uid, 'friends', []);
+            scheduledCalls = loadLocalMirror(profile.uid, 'schedules', []);
+            drawList();
+            checkUpcomingSchedules();
+
+            initPeer(profile.peerId);
+            checkPendingInvite();
+            checkHashCallInvite();
+        }
+
+        function subscribeFirebaseData(uid) {
+            if (!firebaseReady || !db || !currentUser || currentUser.isLocalFallback) return;
             cleanupListeners();
 
-            // 1. Friends list
-            const friendsCol = collection(db, 'artifacts', appId, 'users', uid, 'friends');
-            unsubFriends = onSnapshot(friendsCol, (snap) => {
-                friends = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                friends.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-                drawList();
-            }, (err) => console.error('Friends snapshot error:', err));
+            unsubFriends = onSnapshot(
+                collection(db, 'artifacts', appId, 'users', uid, 'friends'),
+                (snap) => {
+                    friends = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    friends.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                    saveLocalMirror(uid, 'friends', friends);
+                    drawList();
+                },
+                (err) => showToast(`Friends error (${err?.code || 'fs'}): ${err?.message || err}`)
+            );
 
-            // 2. Scheduled Calls
-            const schedCol = collection(db, 'artifacts', appId, 'users', uid, 'schedules');
-            unsubSchedules = onSnapshot(schedCol, (snap) => {
-                scheduledCalls = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                scheduledCalls.sort((a, b) => String(a.date + a.time).localeCompare(String(b.date + b.time)));
-                checkUpcomingSchedules();
-                if (currentTab === 'calls' || currentFilter === 'scheduled') drawScheduledOnly();
-            }, (err) => console.error('Schedules snapshot error:', err));
+            unsubSchedules = onSnapshot(
+                collection(db, 'artifacts', appId, 'users', uid, 'schedules'),
+                (snap) => {
+                    scheduledCalls = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    scheduledCalls.sort((a, b) => String(a.date + a.time).localeCompare(String(b.date + b.time)));
+                    saveLocalMirror(uid, 'schedules', scheduledCalls);
+                    checkUpcomingSchedules();
+                    if (currentTab === 'calls' || currentFilter === 'scheduled') drawScheduledOnly();
+                },
+                (err) => showToast(`Schedule error (${err?.code || 'fs'}): ${err?.message || err}`)
+            );
 
-            // 3. Public user directory (for lookup by email / uid / peerId)
-            const pubCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
-            unsubPublic = onSnapshot(pubCol, (snap) => {
-                publicUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            }, (err) => console.error('Public users snapshot error:', err));
+            unsubPublic = onSnapshot(
+                collection(db, 'artifacts', appId, 'public', 'data', 'users'),
+                (snap) => { publicUsers = snap.docs.map(d => ({ id: d.id, ...d.data() })); },
+                () => {}
+            );
         }
 
-        // Check URL Add-Friend Invite
+        // Invites (?add=...)
         function checkPendingInvite() {
             if (!pendingInvite || !currentUser) return;
             if (pendingInvite.id === currentUser.uid || pendingInvite.id === myProfile?.peerId) {
@@ -992,9 +1090,8 @@
         async function addFriendRecord(identifier, customName = '', favorite = false) {
             if (!currentUser) return;
             const idClean = String(identifier || '').trim();
-            if (!idClean) return showToast('Enter a link, Call ID, or email.');
+            if (!idClean) return showToast('Enter a Name and Call ID, link, or email.');
 
-            // Look up in public directory
             const match = publicUsers.find(u =>
                 u.uid === idClean ||
                 u.peerId === idClean ||
@@ -1002,11 +1099,12 @@
             );
 
             const friendUid = match ? match.uid : idClean;
-            const friendPeerId = match ? (match.peerId || '') : (idClean.startsWith('ewan-') ? idClean : '');
+            const friendPeerId = match ? (match.peerId || '') : (idClean.startsWith('ewan-') ? idClean : idClean);
             const friendName = customName || (match ? match.name : idClean);
             const friendAvatar = match?.avatar || DEFAULT_AVATAR;
 
             const friendDoc = {
+                id: friendUid,
                 uid: friendUid,
                 peerId: friendPeerId,
                 name: friendName,
@@ -1018,64 +1116,64 @@
                 updatedAt: Date.now()
             };
 
-            try {
-                await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', friendUid), friendDoc);
-                // Also try adding yourself to their friend list if they have a matching UID
-                if (match && match.uid && match.uid !== currentUser.uid) {
-                    await setDoc(doc(db, 'artifacts', appId, 'users', match.uid, 'friends', currentUser.uid), {
-                        uid: currentUser.uid,
-                        peerId: myProfile.peerId,
-                        name: myProfile.name,
-                        email: myProfile.email || '',
-                        avatar: myProfile.avatar || DEFAULT_AVATAR,
-                        favorite: false,
-                        last: 'Added you via link!',
-                        time: friendDoc.time,
-                        updatedAt: Date.now()
-                    }).catch(() => {});
+            const idx = friends.findIndex(f => f.id === friendUid || f.uid === friendUid);
+            if (idx >= 0) friends[idx] = friendDoc;
+            else friends.unshift(friendDoc);
+            saveLocalMirror(currentUser.uid, 'friends', friends);
+            drawList();
+
+            if (firebaseReady && db && !currentUser.isLocalFallback) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', friendUid), friendDoc);
+                    if (match && match.uid && match.uid !== currentUser.uid) {
+                        await setDoc(doc(db, 'artifacts', appId, 'users', match.uid, 'friends', currentUser.uid), {
+                            id: currentUser.uid,
+                            uid: currentUser.uid,
+                            peerId: myProfile.peerId,
+                            name: myProfile.name,
+                            email: myProfile.email || '',
+                            avatar: myProfile.avatar || DEFAULT_AVATAR,
+                            favorite: false,
+                            last: 'Added you via link!',
+                            time: friendDoc.time,
+                            updatedAt: Date.now()
+                        }).catch(() => {});
+                    }
+                } catch (err) {
+                    showToast(`Friend saved locally; Firestore error (${err?.code || 'fs'}): ${err?.message || err}`);
                 }
-                showToast(`${friendName} added to your account!`);
-                if (friendPeerId) ensureDataConnection(friendPeerId);
-            } catch (err) {
-                console.error("Add friend error:", err);
-                showToast('Could not save friend.');
             }
+
+            showToast(`${friendName} added!`);
+            if (friendPeerId) ensureDataConnection(friendPeerId);
         }
 
-        // Manual Add Friend Modal
         window.openAddFriendModal = () => {
-            document.getElementById('new-friend-input').value = '';
             document.getElementById('new-friend-name').value = '';
+            document.getElementById('new-friend-input').value = '';
             document.getElementById('new-friend-fav').checked = false;
             openModal('modal-add-friend');
         };
 
         window.saveManualFriend = async () => {
+            const name = document.getElementById('new-friend-name').value.trim();
             let raw = document.getElementById('new-friend-input').value.trim();
-            let name = document.getElementById('new-friend-name').value.trim();
             const fav = document.getElementById('new-friend-fav').checked;
 
-            if (!raw) return showToast('Paste a friend link, Call ID, or email.');
-
-            // If user pasted a full ?add=... link, parse it
+            if (!name && !raw) return showToast('Enter your friend’s Name and Call ID.');
             if (raw.includes('?add=')) {
                 try {
                     const u = new URL(raw);
-                    const addVal = u.searchParams.get('add');
-                    const nVal = u.searchParams.get('name');
-                    if (addVal) raw = addVal;
-                    if (!name && nVal) name = nVal;
+                    raw = u.searchParams.get('add') || raw;
                 } catch {}
             }
-
             closeModal('modal-add-friend');
-            await addFriendRecord(raw, name, fav);
+            await addFriendRecord(raw || name, name || raw, fav);
         };
 
-        // Share Add-Friend Link Modal
         window.openShareFriendModal = () => {
             if (!myProfile) return;
-            const shareUrl = `${window.location.origin}${window.location.pathname}?add=${encodeURIComponent(myProfile.uid)}&name=${encodeURIComponent(myProfile.name)}`;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?add=${encodeURIComponent(myProfile.peerId || myProfile.uid)}&name=${encodeURIComponent(myProfile.name)}`;
             document.getElementById('share-friend-link').value = shareUrl;
             document.getElementById('wa-share-friend').href = `https://api.whatsapp.com/send?text=${encodeURIComponent('Add me on EWAN Video Call & Chat! ' + shareUrl)}`;
             openModal('modal-share');
@@ -1114,19 +1212,14 @@
                 const el = document.getElementById('my-peer-id');
                 if (el) el.innerText = 'Call ID: ' + id;
             });
-
             peer.on('connection', (conn) => registerDataConnection(conn));
-
             peer.on('call', (incomingCall) => {
                 pendingIncomingCall = incomingCall;
                 const match = friends.find(f => f.peerId === incomingCall.peer);
                 document.getElementById('incoming-caller-name').innerText = match ? match.name : incomingCall.peer;
                 openModal('modal-incoming-call');
             });
-
-            peer.on('error', (err) => {
-                console.warn('PeerJS error:', err?.type || err);
-            });
+            peer.on('error', (err) => console.warn('PeerJS error:', err?.type || err));
         }
 
         window.answerIncomingCall = async () => {
@@ -1169,18 +1262,16 @@
 
         function registerDataConnection(conn) {
             dataConnections[conn.peer] = conn;
-            conn.on('data', (payload) => handleIncomingData(conn.peer, payload));
-        }
-
-        function handleIncomingData(fromPeerId, data) {
-            if (!data || typeof data !== 'object') return;
-            if (data.type === 'incall') {
-                const msgs = document.getElementById('incall-chat-msgs');
-                msgs.innerHTML += `<div><strong>${escapeHtml(data.name || fromPeerId)}:</strong> ${escapeHtml(data.text)}</div>`;
-                msgs.scrollTop = msgs.scrollHeight;
-            } else if (data.type === 'reaction') {
-                spawnFloatingEmoji(data.emoji);
-            }
+            conn.on('data', (payload) => {
+                if (!payload || typeof payload !== 'object') return;
+                if (payload.type === 'incall') {
+                    const msgs = document.getElementById('incall-chat-msgs');
+                    msgs.innerHTML += `<div><strong>${escapeHtml(payload.name || conn.peer)}:</strong> ${escapeHtml(payload.text)}</div>`;
+                    msgs.scrollTop = msgs.scrollHeight;
+                } else if (payload.type === 'reaction') {
+                    spawnFloatingEmoji(payload.emoji);
+                }
+            });
         }
 
         function sendP2PPayload(targetPeerId, payload) {
@@ -1196,7 +1287,6 @@
             if (hash.startsWith('#call-')) {
                 const targetPeer = hash.replace('#call-', '').trim();
                 if (targetPeer && targetPeer !== myPeerId) {
-                    showToast(`Joining call room ${targetPeer}...`);
                     setTimeout(() => window.callFriend(targetPeer, DEFAULT_AVATAR, targetPeer), 1200);
                 }
             }
@@ -1243,7 +1333,7 @@
             const list = document.getElementById('friend-list');
             const items = currentFilter === 'favorites' ? friends.filter(f => f.favorite) : friends;
             if (!items.length) {
-                list.innerHTML = `<div class="empty-state">No friends yet.<br>Tap <strong>SHARE LINK</strong> above or <strong>＋</strong> to add friends!</div>`;
+                list.innerHTML = `<div class="empty-state">No friends yet.<br>Tap <strong>+ Add Friend</strong> or <strong>SHARE LINK</strong> above!</div>`;
                 return;
             }
             list.innerHTML = '';
@@ -1273,12 +1363,14 @@
 
         window.deleteFriend = async (id) => {
             if (!currentUser) return;
-            try {
-                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', id));
-                showToast('Friend removed.');
-            } catch {
-                showToast('Could not remove friend.');
+            friends = friends.filter(f => f.id !== id);
+            saveLocalMirror(currentUser.uid, 'friends', friends);
+            drawList();
+            if (firebaseReady && db && !currentUser.isLocalFallback) {
+                try { await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', id)); }
+                catch (err) { showToast(`Delete warning (${err?.code || 'fs'}): ${err?.message || err}`); }
             }
+            showToast('Friend removed.');
         };
 
         function drawScheduledOnly() {
@@ -1317,7 +1409,7 @@
                     <div class="settings-item" onclick="openSearchMusic()"><span>🎵 Change Song on Repeat</span><span>✏️</span></div>
                 </div>
                 <div style="text-align:center; padding:12px 16px; color:var(--text-secondary); font-size:12px;">
-                    Signed in as <strong>${escapeHtml(myProfile?.email || '')}</strong>
+                    Signed in as <strong>${escapeHtml(myProfile?.email || '')}</strong> (${storageMode})
                 </div>
                 <div style="text-align:center; padding:10px 16px;">
                     <button class="btn-secondary" style="color:var(--danger); border-color:rgba(234,0,56,0.35);" onclick="logout()">Sign Out</button>
@@ -1327,42 +1419,57 @@
 
         window.applyTheme = async (theme, save = false) => {
             document.body.className = theme === 'dark' ? '' : 'theme-' + theme;
-            if (myProfile) myProfile.theme = theme;
-            if (save && currentUser) {
-                try {
-                    await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), { theme });
-                    showToast('Theme updated!');
-                    if (currentTab === 'settings') drawSettingsList();
-                } catch {}
+            if (myProfile) {
+                myProfile.theme = theme;
+                saveLocalMirror(currentUser.uid, 'profile', myProfile);
             }
+            if (save && currentUser && firebaseReady && db && !currentUser.isLocalFallback) {
+                try { await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), { theme }); }
+                catch {}
+            }
+            if (save) { showToast('Theme updated!'); if (currentTab === 'settings') drawSettingsList(); }
         };
 
         window.logout = async () => {
-            try {
-                if (peer) peer.destroy();
-                await signOut(auth);
-                showToast('Signed out.');
-            } catch {
-                showToast('Could not sign out.');
+            cleanupListeners();
+            if (peer) { try { peer.destroy(); } catch {} }
+            const wasLocal = currentUser?.isLocalFallback;
+            currentUser = null;
+            localStorage.removeItem('ewan_last_local_uid');
+            if (!wasLocal && firebaseReady && auth) {
+                try { await signOut(auth); } catch {}
             }
+            goScreen('scr-auth');
+            showToast('Signed out.');
         };
 
-        // CHAT (Firestore Persisted + Real-Time)
+        // CHAT
         window.openChatWith = (f) => {
             activeChatPartner = f;
             document.getElementById('chat-partner-name').innerText = f.name;
-            document.getElementById('chat-partner-peer').innerText = f.peerId ? `Call ID: ${f.peerId}` : 'Cloud synced chat';
+            document.getElementById('chat-partner-peer').innerText = f.peerId ? `Call ID: ${f.peerId}` : 'Synced chat';
             document.getElementById('chat-partner-pic').src = f.avatar || DEFAULT_AVATAR;
             document.getElementById('scr-chat-detail').classList.add('active');
 
             if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+            if (localChatPoll) { clearInterval(localChatPoll); localChatPoll = null; }
+
             const roomId = getChatRoomId(currentUser.uid, f.uid || f.id);
-            const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'chats_' + roomId);
-            unsubMessages = onSnapshot(msgCol, (snap) => {
-                currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                currentMessages.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-                renderChatMessages();
-            }, (err) => console.error('Chat snapshot error:', err));
+            currentMessages = loadLocalMirror(currentUser.uid, 'chat_' + roomId, []);
+            renderChatMessages();
+
+            if (firebaseReady && db && !currentUser.isLocalFallback) {
+                unsubMessages = onSnapshot(
+                    collection(db, 'artifacts', appId, 'public', 'data', 'chats_' + roomId),
+                    (snap) => {
+                        currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        currentMessages.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+                        saveLocalMirror(currentUser.uid, 'chat_' + roomId, currentMessages);
+                        renderChatMessages();
+                    },
+                    (err) => showToast(`Chat error (${err?.code || 'fs'}): ${err?.message || err}`)
+                );
+            }
         };
 
         window.closeChat = () => {
@@ -1374,7 +1481,7 @@
         function renderChatMessages() {
             const box = document.getElementById('chat-messages-container');
             if (!currentMessages.length) {
-                box.innerHTML = `<div class="empty-state" style="padding-top:60px;">Say hello to ${escapeHtml(activeChatPartner?.name || 'your friend')}! Messages are saved to your account.</div>`;
+                box.innerHTML = `<div class="empty-state" style="padding-top:60px;">Say hello to ${escapeHtml(activeChatPartner?.name || 'your friend')}!</div>`;
                 return;
             }
             box.innerHTML = '';
@@ -1402,7 +1509,7 @@
             const file = e.target.files[0];
             if (!file || !activeChatPartner || !currentUser) return;
             try {
-                const dataUrl = await compressImage(file, 480, 0.7);
+                const dataUrl = await compressImage(file, 460, 0.7);
                 await persistChatMessage('image', dataUrl, '📷 Photo');
             } catch {
                 showToast('Could not send image.');
@@ -1413,23 +1520,30 @@
             const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const ts = Date.now();
             const roomId = getChatRoomId(currentUser.uid, activeChatPartner.uid || activeChatPartner.id);
-            try {
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'chats_' + roomId), {
-                    senderUid: currentUser.uid,
-                    senderName: myProfile.name,
-                    type,
-                    text: content,
-                    time: nowStr,
-                    ts
-                });
-                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', activeChatPartner.id), {
-                    last: previewText,
-                    time: nowStr,
-                    updatedAt: ts
-                }).catch(() => {});
-            } catch (err) {
-                console.error('Send message error:', err);
-                showToast('Failed to send message.');
+            const msgObj = { senderUid: currentUser.uid, senderName: myProfile.name, type, text: content, time: nowStr, ts };
+
+            currentMessages.push(msgObj);
+            saveLocalMirror(currentUser.uid, 'chat_' + roomId, currentMessages);
+            renderChatMessages();
+
+            const fIdx = friends.findIndex(f => f.id === activeChatPartner.id);
+            if (fIdx >= 0) {
+                friends[fIdx].last = previewText;
+                friends[fIdx].time = nowStr;
+                friends[fIdx].updatedAt = ts;
+                saveLocalMirror(currentUser.uid, 'friends', friends);
+                drawList();
+            }
+
+            if (firebaseReady && db && !currentUser.isLocalFallback) {
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'chats_' + roomId), msgObj);
+                    await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', activeChatPartner.id), {
+                        last: previewText, time: nowStr, updatedAt: ts
+                    }).catch(() => {});
+                } catch (err) {
+                    showToast(`Message saved locally; Firestore error (${err?.code || 'fs'}): ${err?.message || err}`);
+                }
             }
         }
 
@@ -1448,7 +1562,7 @@
             activeCallPeerId = (peerId || '').trim();
             document.getElementById('partner-name').innerText = name;
             document.getElementById('partner-pic').src = avatar || DEFAULT_AVATAR;
-            document.getElementById('call-status-chip').innerText = activeCallPeerId ? 'Calling...' : 'Preview Mode (No Peer ID)';
+            document.getElementById('call-status-chip').innerText = activeCallPeerId ? 'Calling...' : 'Preview Mode';
             const link = `${window.location.origin}${window.location.pathname}#call-${myPeerId || 'room'}`;
             document.getElementById('wa-link').href = `https://api.whatsapp.com/send?text=${encodeURIComponent('Join my EWAN video call: ' + link)}`;
 
@@ -1531,7 +1645,7 @@
             goScreen('scr-main');
         };
 
-        // SCHEDULING (Firestore Persisted)
+        // SCHEDULING
         window.openScheduleModal = () => {
             if (!activeChatPartner) return;
             document.getElementById('sched-friend-name').innerText = activeChatPartner.name;
@@ -1544,21 +1658,22 @@
             const time = document.getElementById('sched-time').value;
             const notes = document.getElementById('sched-notes').value.trim() || 'EWAN Video Call';
             if (!date || !time) return showToast('Please choose both date and time.');
-            try {
-                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'schedules'), {
-                    friendId: activeChatPartner.uid || activeChatPartner.id,
-                    friendName: activeChatPartner.name,
-                    friendAvatar: activeChatPartner.avatar || DEFAULT_AVATAR,
-                    peerId: activeChatPartner.peerId || '',
-                    date,
-                    time,
-                    notes,
-                    createdAt: Date.now()
-                });
-                closeModal('modal-schedule');
-                showToast('Call scheduled & saved!');
-            } catch {
-                showToast('Could not save schedule.');
+            const item = {
+                id: 'sched_' + Date.now(),
+                friendId: activeChatPartner.uid || activeChatPartner.id,
+                friendName: activeChatPartner.name,
+                friendAvatar: activeChatPartner.avatar || DEFAULT_AVATAR,
+                peerId: activeChatPartner.peerId || '',
+                date, time, notes, createdAt: Date.now()
+            };
+            scheduledCalls.push(item);
+            saveLocalMirror(currentUser.uid, 'schedules', scheduledCalls);
+            checkUpcomingSchedules();
+            closeModal('modal-schedule');
+            showToast('Call scheduled!');
+            if (firebaseReady && db && !currentUser.isLocalFallback) {
+                try { await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'schedules'), item); }
+                catch (err) { showToast(`Schedule sync error (${err?.code || 'fs'}): ${err?.message || err}`); }
             }
         };
 
@@ -1575,13 +1690,8 @@
         window.openSearchMusic = () => { openModal('modal-music'); window.searchMusic(''); };
         window.searchMusic = (q) => {
             const songs = [
-                'Arabic Kuthu - Anirudh',
-                'Manasilaayo - Anirudh',
-                'Illuminati - Sushin Shyam',
-                'Kurchi Madathapetti - Thaman S',
-                'Hukum - Anirudh',
-                'Perfect - Ed Sheeran',
-                'Blinding Lights - The Weeknd'
+                'Arabic Kuthu - Anirudh', 'Manasilaayo - Anirudh', 'Illuminati - Sushin Shyam',
+                'Kurchi Madathapetti - Thaman S', 'Hukum - Anirudh', 'Perfect - Ed Sheeran', 'Blinding Lights - The Weeknd'
             ];
             const box = document.getElementById('music-results');
             box.innerHTML = '';
@@ -1592,18 +1702,18 @@
                 d.onclick = async () => {
                     const songText = s + ' 🎵';
                     myProfile.song = songText;
+                    saveLocalMirror(currentUser.uid, 'profile', myProfile);
                     document.getElementById('my-song').innerText = 'Online • ' + songText;
                     closeModal('modal-music');
-                    if (currentUser) {
+                    showToast('Song updated!');
+                    if (currentUser && firebaseReady && db && !currentUser.isLocalFallback) {
                         await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), { song: songText }).catch(() => {});
-                        showToast('Song updated!');
                     }
                 };
                 box.appendChild(d);
             });
         };
 
-        // Modals
         window.openModal = (id) => document.getElementById(id).classList.add('active');
         window.closeModal = (id) => document.getElementById(id).classList.remove('active');
     </script>
